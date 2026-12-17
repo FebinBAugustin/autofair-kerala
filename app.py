@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, render_template, request
-from services.distance import get_driving_distance_km
+from services.distance import get_driving_distance_km, suggest_places
 from services.fare_calculator import compare_fares
 
 app = Flask(__name__)
@@ -56,6 +56,12 @@ def api_compare():
     except Exception as exc:
         return jsonify({"error": str(exc)}), 400
 
-
+@app.route("/api/suggest", methods=["GET"])
+def api_suggest():
+    query = request.args.get("q", "").strip()
+    try:
+        return jsonify(suggest_places(query))
+    except Exception:
+        return jsonify([])
 if __name__ == "__main__":
     app.run(debug=True)

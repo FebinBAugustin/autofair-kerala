@@ -43,3 +43,33 @@ def get_driving_distance_km(origin: str, destination: str) -> dict:
         "distance_km": round(route["distance"] / 1000, 2),
         "duration_min": round(route["duration"] / 60, 1),
     }
+
+
+def suggest_places(query: str) -> list[str]:
+    """Return up to 5 Kerala place suggestions for autocomplete."""
+    if len(query.strip()) < 2:
+        return []
+
+    url = "https://photon.komoot.io/api/"
+    params = {
+        "q": query,
+        "bbox": "74.85,8.18,77.42,12.80",  # Kerala bounding box (minLon,minLat,maxLon,maxLat)
+        "limit": 5,
+    }
+    response = requests.get(url, params=params, headers=HEADERS, timeout=5)
+    response.raise_for_status()
+    data = response.json()
+
+    suggestions = []
+    for feature in data.get("features", []):
+        props = feature.get("properties", {})
+        parts = [
+            props.get("name"),
+            props.get("city") or props.get("town") or props.get("county"),
+            props.get("state"),
+        ]
+        label = ", ".join(dict.fromkeys(p for p in parts if p))
+        if label and label not in suggestions:
+            suggestions.append(label)
+
+    return suggestions

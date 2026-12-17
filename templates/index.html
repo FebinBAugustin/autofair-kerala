@@ -10,6 +10,10 @@
     h1 { margin-top: 0; color: #1b4332; }
     label { display: block; margin: 12px 0 4px; font-weight: 600; }
     input[type="text"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+    .autocomplete-wrapper { position: relative; }
+    .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #ccc; border-top: none; border-radius: 0 0 6px 6px; max-height: 200px; overflow-y: auto; z-index: 1000; list-style: none; margin: 0; padding: 0; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+    .suggestions li { padding: 10px; cursor: pointer; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+    .suggestions li:hover { background: #e8f5e9; }
     .checkbox-row { margin: 14px 0; display: flex; align-items: center; gap: 8px; }
     button { width: 100%; padding: 12px; background: #2d6a4f; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
     button:hover { background: #1b4332; }
@@ -24,12 +28,18 @@
     <h1>AutoFair Kerala</h1>
     <p>Check official Kerala MVD auto meter fares and compare estimates.</p>
 
-    <form method="POST">
+    <form method="POST" autocomplete="off">
       <label for="origin">Starting Point</label>
-      <input type="text" id="origin" name="origin" placeholder="e.g., Swaraj Round, Thrissur" required />
+      <div class="autocomplete-wrapper">
+        <input type="text" id="origin" name="origin" placeholder="e.g., Swaraj Round, Thrissur" required />
+        <ul id="origin-list" class="suggestions"></ul>
+      </div>
 
       <label for="destination">Destination</label>
-      <input type="text" id="destination" name="destination" placeholder="e.g., Thrissur Railway Station" required />
+      <div class="autocomplete-wrapper">
+        <input type="text" id="destination" name="destination" placeholder="e.g., Thrissur Railway Station" required />
+        <ul id="destination-list" class="suggestions"></ul>
+      </div>
 
       <label for="driver_quote">Driver Quote in ₹ (Optional)</label>
       <input type="number" id="driver_quote" name="driver_quote" placeholder="e.g., 100" />
@@ -76,5 +86,56 @@
       {% endif %}
     {% endif %}
   </div>
+
+  <script>
+    function setupAutocomplete(inputId, listId) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      let debounceTimer;
+
+      input.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        const query = input.value.trim();
+
+        if (query.length < 2) {
+          list.style.display = "none";
+          return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/suggest?q=${encodeURIComponent(query)}`);
+            const places = await res.json();
+            list.innerHTML = "";
+
+            if (places.length === 0) {
+              list.style.display = "none";
+              return;
+            }
+
+            places.forEach((place) => {
+              const li = document.createElement("li");
+              li.textContent = place;
+              li.addEventListener("click", () => {
+                input.value = place;
+                list.style.display = "none";
+              });
+              list.appendChild(li);
+            });
+            list.style.display = "block";
+          } catch (err) {
+            list.style.display = "none";
+          }
+        }, 300);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (e.target !== input) list.style.display = "none";
+      });
+    }
+
+    setupAutocomplete("origin", "origin-list");
+    setupAutocomplete("destination", "destination-list");
+  </script>
 </body>
 </html>
