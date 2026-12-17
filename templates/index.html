@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoFair Kerala</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 24px; }
+    .card { max-width: 560px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { margin-top: 0; color: #1b4332; }
+    label { display: block; margin: 12px 0 4px; font-weight: 600; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+    .checkbox-row { margin: 14px 0; display: flex; align-items: center; gap: 8px; }
+    button { width: 100%; padding: 12px; background: #2d6a4f; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #1b4332; }
+    .error { background: #ffe5e5; color: #a4161a; padding: 10px; border-radius: 6px; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; }
+    .verdict { background: #e8f5e9; padding: 10px; border-radius: 6px; margin-top: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>AutoFair Kerala</h1>
+    <p>Check official Kerala MVD auto meter fares and compare estimates.</p>
+
+    <form method="POST">
+      <label for="origin">Starting Point</label>
+      <input type="text" id="origin" name="origin" placeholder="e.g., Swaraj Round, Thrissur" required />
+
+      <label for="destination">Destination</label>
+      <input type="text" id="destination" name="destination" placeholder="e.g., Thrissur Railway Station" required />
+
+      <label for="driver_quote">Driver Quote in ₹ (Optional)</label>
+      <input type="number" id="driver_quote" name="driver_quote" placeholder="e.g., 100" />
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="is_night" name="is_night" />
+        <label for="is_night" style="margin:0;">Night Ride (10:00 PM – 5:00 AM, +50%)</label>
+      </div>
+
+      <button type="submit">Compare Fares</button>
+    </form>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+      <h3>{{ result.origin }} → {{ result.destination }}</h3>
+      <p><strong>Distance:</strong> {{ result.distance_km }} km &nbsp;|&nbsp; <strong>Est. Time:</strong> {{ result.duration_min }} min</p>
+
+      <table>
+        <thead>
+          <tr><th>Option</th><th>Fare (₹)</th><th>Type</th></tr>
+        </thead>
+        <tbody>
+          {% for item in result.comparisons %}
+            <tr>
+              <td>{{ item.provider }}</td>
+              <td>
+                {% if item.min_fare == item.max_fare %}
+                  ₹{{ item.min_fare }}
+                {% else %}
+                  ₹{{ item.min_fare }} – ₹{{ item.max_fare }}
+                {% endif %}
+              </td>
+              <td>{{ item.tag }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if result.verdict %}
+        <div class="verdict">{{ result.verdict }}</div>
+      {% endif %}
+    {% endif %}
+  </div>
+</body>
+</html>
