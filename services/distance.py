@@ -22,14 +22,14 @@ def geocode_kerala(place_name: str) -> tuple[float, float]:
 
 
 def get_driving_distance_km(origin: str, destination: str) -> dict:
-    """Return driving distance (km) and estimated duration (minutes)."""
+    """Return driving distance (km), duration (min), and route coordinates."""
     lat1, lon1 = geocode_kerala(origin)
     lat2, lon2 = geocode_kerala(destination)
 
     # OSRM requires longitude,latitude order
     url = (
         f"http://router.project-osrm.org/route/v1/driving/"
-        f"{lon1},{lat1};{lon2},{lat2}?overview=false"
+        f"{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson"
     )
     response = requests.get(url, headers=HEADERS, timeout=10)
     response.raise_for_status()
@@ -39,9 +39,16 @@ def get_driving_distance_km(origin: str, destination: str) -> dict:
         raise ValueError("Could not calculate a driving route between these points.")
 
     route = data["routes"][0]
+    # Convert GeoJSON [lon, lat] points to Leaflet [lat, lon] points
+    raw_coords = route.get("geometry", {}).get("coordinates", [])
+    route_coords = [[lat, lon] for lon, lat in raw_coords]
+
     return {
         "distance_km": round(route["distance"] / 1000, 2),
         "duration_min": round(route["duration"] / 60, 1),
+        "origin_coords": [lat1, lon1],
+        "dest_coords": [lat2, lon2],
+        "route_coords": route_coords,
     }
 
 

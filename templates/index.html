@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AutoFair Kerala</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
   <style>
     body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 24px; }
     .card { max-width: 560px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
@@ -21,6 +27,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 16px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; }
     .verdict { background: #e8f5e9; padding: 10px; border-radius: 6px; margin-top: 12px; font-weight: 600; }
+    #map { height: 320px; width: 100%; margin-top: 16px; border-radius: 8px; border: 1px solid #e5e7eb; }
   </style>
 </head>
 <body>
@@ -84,9 +91,18 @@
       {% if result.verdict %}
         <div class="verdict">{{ result.verdict }}</div>
       {% endif %}
+
+      {% if result.route_coords %}
+        <div id="map"></div>
+      {% endif %}
     {% endif %}
   </div>
 
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
   <script>
     function setupAutocomplete(inputId, listId) {
       const input = document.getElementById(inputId);
@@ -137,5 +153,42 @@
     setupAutocomplete("origin", "origin-list");
     setupAutocomplete("destination", "destination-list");
   </script>
+
+  {% if result and result.route_coords %}
+  <script>
+    const originCoords = {{ result.origin_coords | tojson }};
+    const destCoords = {{ result.dest_coords | tojson }};
+    const routeCoords = {{ result.route_coords | tojson }};
+    const originLabel = {{ result.origin | tojson }};
+    const destLabel = {{ result.destination | tojson }};
+
+    const map = L.map("map").setView(originCoords, 13);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const routeLine = L.polyline(routeCoords, {
+      color: "#2d6a4f",
+      weight: 5,
+      opacity: 0.85
+    }).addTo(map);
+
+    function createPopupText(prefix, label) {
+      const el = document.createElement("span");
+      const strong = document.createElement("strong");
+      strong.textContent = prefix;
+      el.appendChild(strong);
+      el.appendChild(document.createTextNode(" " + label));
+      return el;
+    }
+
+    L.marker(originCoords).addTo(map).bindPopup(createPopupText("Start:", originLabel));
+    L.marker(destCoords).addTo(map).bindPopup(createPopupText("End:", destLabel));
+
+    map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+  </script>
+  {% endif %}
 </body>
 </html>
