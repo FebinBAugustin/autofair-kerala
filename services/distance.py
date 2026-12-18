@@ -96,32 +96,90 @@ def get_driving_distance_km(origin: str, destination: str) -> dict:
 
 
 def suggest_places(query: str) -> list[str]:
-    """Return up to 5 Kerala place suggestions for autocomplete."""
-    if len(query.strip()) < 2:
+    """Return up to 8 Kerala place suggestions, prefix matches first, with Nominatim fallback."""
+    clean_query = query.strip()
+    if len(clean_query) < 2:
         return []
 
-    data = _fetch_json(
-        "https://photon.komoot.io/api/",
-        params={
-            "q": query,
-            "bbox": "74.85,8.18,77.42,12.80",
-            "limit": 5,
-        },
-        timeout=5,
-        service="Photon Suggest",
-    )
+    q_lower = clean_query.lower()
+    suggestions: list[str] = []
 
-    suggestions = []
-    for feature in data.get("features", []):
-        props = feature.get("properties", {})
-        parts = [
-            props.get("name"),
-            props.get("city") or props.get("town") or props.get("county"),
-            props.get("state"),
-        ]
-        label = ", ".join(dict.fromkeys(p for p in parts if p))
-        if label and label not in suggestions:
-            suggestions.append(label)
+    def add_unique(label: str):
+        cleaned = label.strip()
+        if cleaned and cleaned not in suggestions:
+            suggestions.append(cleaned)
 
-    return suggestions
+    # 1. Try Photon first
+    try:
+        data = _fetch_json(
+            "https://photon.komoot.io/api/",
+            params={
+                "q": clean_query,
+                "bbox": "74.85,8.18,77.42,12.80",
+                "limit": 10,
+                "lang": "en",
+            },
+            timeout=8,
+            service="Photon Suggest",
+        )
+        for feature in data.get("features", []):
+            props = feature.get("properties", {})
+            parts = [
+                props.get("name"),
+                props.get("city")
+                or props.get("town")
+                or props.get("village")
+                or props.get("county")
+                or props.get("district"),
+                props.get("state"),
+            ]
+            label = ", ".join(dict.fromkeys(p for p in parts if p))
+            add_unique(label)
+    except Exception as exc:
+        print(f"[suggest] Photon failed for '{clean_query}': {exc}", flush=True)
 
+    # 2. Fallback to Nominatim if Photon failed or returned no matches
+    if not suggestions:
+        try:
+            data = _fetch_json(
+                "https://nominatim.openstreetmap.org/search",
+                params={
+                    "q": clean_query,
+                    "format": "json",
+                    "addressdetails": 1,
+                    "countrycodes": "in",
+                    "viewbox": "74.85,12.80,77.42,8.18",
+                    "bounded": 1,
+                    "limit": 8,
+                },
+                timeout=8,
+                service="Nominatim Suggest",
+            )
+            for item in data:
+                addr = item.get("address", {})
+                state = addr.get("state", "")
+                if state and "kerala" not in state.lower():
+                    continue
+                name = (
+                    item.get("name")
+                    or addr.get("town")
+                    or addr.get("village")
+                    or addr.get("suburb")
+                    or addr.get("city")
+                    or item.get("display_name", "").split(",")[0]
+                )
+                area = (
+                    addr.get("city")
+                    or addr.get("town")
+                    or addr.get("county")
+                    or addr.get("state_district")
+                )
+                parts = [name, area, state or "Kerala"]
+                label = ", ".join(dict.fromkeys(p for p in parts if p))
+                add_unique(label)
+        except Exception as exc:
+            print(f"[suggest] Nominatim failed for '{clean_query}': {exc}", flush=True)
+
+    # Prioritize names starting with the typed letters (e.g., "Mala...", "Malappuram...")
+    suggestions.sort(key=lambda s: (0 if s.lower().startswith(q_lower) else 1, len(s)))
+    return suggestions[:8]

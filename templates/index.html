@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoFair Kerala</title>
+  <title>AutoFair Kerala — Official MVD Auto Fare Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -11,92 +17,1499 @@
     crossorigin=""
   />
   <style>
-    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 24px; }
-    .card { max-width: 560px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    h1 { margin-top: 0; color: #1b4332; }
-    label { display: block; margin: 12px 0 4px; font-weight: 600; }
-    input[type="text"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
-    .autocomplete-wrapper { position: relative; }
-    .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #ccc; border-top: none; border-radius: 0 0 6px 6px; max-height: 200px; overflow-y: auto; z-index: 1000; list-style: none; margin: 0; padding: 0; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
-    .suggestions li { padding: 10px; cursor: pointer; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
-    .suggestions li:hover { background: #e8f5e9; }
-    .checkbox-row { margin: 14px 0; display: flex; align-items: center; gap: 8px; }
-    button { width: 100%; padding: 12px; background: #2d6a4f; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
-    button:hover { background: #1b4332; }
-    .error { background: #ffe5e5; color: #a4161a; padding: 10px; border-radius: 6px; margin-top: 16px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; }
-    .verdict { background: #e8f5e9; padding: 10px; border-radius: 6px; margin-top: 12px; font-weight: 600; }
-    #map { height: 320px; width: 100%; margin-top: 16px; border-radius: 8px; border: 1px solid #e5e7eb; }
+    :root {
+      --bg: #f1f5f2;
+      --surface: #ffffff;
+      --surface-subtle: #f7faf8;
+      --border: #dfe7e2;
+      --border-strong: #c7d4cc;
+      --text: #10241b;
+      --text-muted: #52675d;
+      --primary: #0f4c35;
+      --primary-hover: #0a3626;
+      --primary-soft: #e6f4ed;
+      --accent: #f5b700;
+      --accent-soft: #fff8df;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --danger-border: #fecdca;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --success-border: #abefc6;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px -8px rgba(15, 76, 53, 0.09), 0 2px 6px rgba(16, 36, 27, 0.04);
+      --shadow-float: 0 10px 28px rgba(16, 36, 27, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 183, 0, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(15, 76, 53, 0.12), transparent 40%),
+        var(--bg);
+      padding: 20px 16px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      transition: max-width 0.25s ease;
+    }
+
+    .page-shell.has-result {
+      max-width: 1040px;
+    }
+
+    /* Brand Header */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 4px 2px;
+    }
+
+    .brand-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #0f4c35, #176649);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(15, 76, 53, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tariff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid #f4d87a;
+      color: #6b4c00;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .tariff-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e09f00;
+    }
+
+    /* Main Layout */
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .page-shell.has-result .app-grid {
+        grid-template-columns: 390px 1fr;
+        gap: 22px;
+      }
+
+      .page-shell.has-result .form-card {
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(223, 231, 226, 0.9);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: visible;
+    }
+
+    .form-card {
+      position: relative;
+      z-index: 10;
+      padding: 22px;
+    }
+
+    .card-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin: 0 0 14px;
+    }
+
+    /* Route Input Timeline */
+    .route-box {
+      position: relative;
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 48px 14px 14px;
+      margin-bottom: 14px;
+    }
+
+    .route-rail {
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 0 20px;
+    }
+
+    .rail-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .rail-dot.start {
+      background: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .rail-dot.end {
+      background: #d97706;
+      border-radius: 3px;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .rail-line {
+      flex: 1;
+      width: 2px;
+      margin: 6px 0;
+      background-image: linear-gradient(to bottom, #9ab0a4 55%, transparent 0%);
+      background-size: 2px 7px;
+      background-repeat: repeat-y;
+    }
+
+    .route-field {
+      position: relative;
+    }
+
+    .route-field:focus-within {
+      z-index: 20;
+    }
+
+    .route-field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .route-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .route-field input[type="text"] {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 6px 2px 8px;
+      font-size: 0.97rem;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    .route-field input[type="text"]::placeholder {
+      color: #8b9d94;
+      font-weight: 400;
+    }
+
+    .route-field input[type="text"]:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      padding-left: 8px;
+      box-shadow: 0 0 0 3px rgba(15, 76, 53, 0.12);
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 53, 0.12);
+    }
+
+    /* Swap Button */
+    .swap-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(16, 36, 27, 0.08);
+      transition: transform 0.2s ease, background 0.15s ease, border-color 0.15s ease;
+      padding: 0;
+    }
+
+    .swap-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    /* Autocomplete Dropdown */
+    .autocomplete-wrapper {
+      position: relative;
+    }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: -4px;
+      right: -36px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 1000;
+      list-style: none;
+      margin: 0;
+      padding: 6px;
+      display: none;
+      box-shadow: var(--shadow-float);
+    }
+
+    .suggestions li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: background 0.12s ease;
+    }
+
+    .suggestions li:hover,
+    .suggestions li.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .suggestion-pin {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Optional Quote Field */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field-label span.opt {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+
+    .currency-input {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.98rem;
+    }
+
+    .currency-input input {
+      padding: 11px 12px 11px 30px;
+      border-radius: var(--radius-md);
+      font-size: 0.96rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toggle Switch for Night Ride */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .toggle-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .toggle-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #eef2ff;
+      color: #3730a3;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .toggle-title {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .toggle-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #cbd5d0;
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(19px);
+    }
+
+    /* Primary Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0f4c35 0%, #17694b 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px -6px rgba(15, 76, 53, 0.48);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0a3a28 0%, #12563c 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px -8px rgba(15, 76, 53, 0.56);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.82;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .submit-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Quick Sample Chips */
+    .quick-routes {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .quick-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .route-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .route-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Error Box */
+    .error-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.87rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* Results Column */
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .result-card {
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .route-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .route-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .route-arrow {
+      color: var(--primary);
+      padding: 0 4px;
+    }
+
+    /* Stat Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-tile {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .stat-tile.hero {
+      background: linear-gradient(145deg, #0f4c35 0%, #156245 100%);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-tile.hero .stat-label {
+      color: #f9d86c;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .stat-tile.hero .stat-value {
+      font-size: 1.45rem;
+    }
+
+    .stat-unit {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.78;
+      margin-left: 2px;
+    }
+
+    /* Smart Verdict Banner */
+    .verdict-banner {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 0.91rem;
+      font-weight: 700;
+      line-height: 1.38;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .verdict-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .verdict-good {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .verdict-neutral {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info);
+    }
+
+    .verdict-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .verdict-danger .verdict-icon {
+      background: rgba(180, 35, 24, 0.12);
+    }
+
+    .verdict-good .verdict-icon {
+      background: rgba(6, 118, 71, 0.12);
+    }
+
+    .verdict-neutral .verdict-icon {
+      background: rgba(29, 78, 216, 0.12);
+    }
+
+    /* Provider Comparison Cards */
+    .compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-item {
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.15s ease;
+    }
+
+    .compare-item.official {
+      background: #f4fbf7;
+      border-color: #a9d8c0;
+    }
+
+    .compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .provider-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .provider-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .provider-badge-icon.mvd {
+      background: var(--accent);
+      color: #10241b;
+    }
+
+    .provider-badge-icon.uber {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .provider-badge-icon.rapido {
+      background: #fde047;
+      color: #111827;
+    }
+
+    .provider-badge-icon.other {
+      background: var(--surface-subtle);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .provider-name {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tag-pill.official {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tag-pill.estimated {
+      background: #eef2ef;
+      color: var(--text-muted);
+    }
+
+    .fare-amount {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .compare-item.official .fare-amount {
+      color: var(--primary);
+      font-size: 1.18rem;
+    }
+
+    .bar-track {
+      height: 6px;
+      width: 100%;
+      background: #edf1ee;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .compare-item.official .bar-fill {
+      background: linear-gradient(90deg, #0f4c35, #1b7a56);
+    }
+
+    .bar-fill.uber {
+      background: linear-gradient(90deg, #374151, #111827);
+    }
+
+    .bar-fill.rapido {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+    }
+
+    .bar-fill.other {
+      background: #64748b;
+    }
+
+    /* Map Card */
+    .map-card {
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .map-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    #map {
+      height: 320px;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .leaflet-tile-pane {
+      filter: saturate(0.82) contrast(1.03) brightness(1.01);
+    }
+
+    .map-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(16, 36, 27, 0.1);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(16, 36, 27, 0.12);
+      pointer-events: none;
+    }
+
+    /* Custom Leaflet Markers */
+    .custom-marker {
+      display: grid;
+      place-items: center;
+    }
+
+    .marker-start-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 4px rgba(15, 76, 53, 0.25), 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .marker-end-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: #d97706;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.22), 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      font-size: 0.82rem;
+    }
+
+    .leaflet-control-zoom a {
+      color: var(--text) !important;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .footer-note strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 14px 12px 32px;
+      }
+
+      .brand-bar {
+        flex-wrap: wrap;
+      }
+
+      .form-card,
+      .result-card {
+        padding: 18px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stat-tile.hero {
+        grid-column: span 2;
+      }
+
+      .compare-top {
+        flex-wrap: wrap;
+      }
+
+      .suggestions {
+        right: -34px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      .route-field input[type="text"] {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>AutoFair Kerala</h1>
-    <p>Check official Kerala MVD auto meter fares and compare estimates.</p>
+  <main class="page-shell {% if result %}has-result{% endif %}">
+    <!-- Top Brand Bar -->
+    <header class="brand-bar">
+      <a href="/" class="brand-identity">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M5 11.5C5 7.2 7.8 4.5 12 4.5C16.2 4.5 19 7.2 19 11.5V16.5C19 17.6 18.1 18.5 17 18.5H7C5.9 18.5 5 17.6 5 16.5V11.5Z" fill="#F5B700"/>
+            <path d="M7.5 10.5C7.5 8.2 9.4 6.8 12 6.8C14.6 6.8 16.5 8.2 16.5 10.5V11.8H7.5V10.5Z" fill="#10241B"/>
+            <circle cx="8.2" cy="15" r="1.3" fill="#FFFFFF"/>
+            <circle cx="15.8" cy="15" r="1.3" fill="#FFFFFF"/>
+            <rect x="10.4" y="14.2" width="3.2" height="1.6" rx="0.8" fill="#10241B"/>
+            <rect x="7" y="18.5" width="2.4" height="2.2" rx="1.1" fill="#F5B700"/>
+            <rect x="14.6" y="18.5" width="2.4" height="2.2" rx="1.1" fill="#F5B700"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AutoFair Kerala</h1>
+          <p>Official MVD meter fares vs. ride estimates</p>
+        </div>
+      </a>
+      <span class="tariff-badge">
+        <span class="tariff-dot"></span>
+        Kerala MVD Rules
+      </span>
+    </header>
 
-    <form method="POST" autocomplete="off">
-      <label for="origin">Starting Point</label>
-      <div class="autocomplete-wrapper">
-        <input type="text" id="origin" name="origin" placeholder="e.g., Swaraj Round, Thrissur" required />
-        <ul id="origin-list" class="suggestions"></ul>
-      </div>
+    <div class="app-grid">
+      <!-- Form Card -->
+      <section class="card form-card" aria-label="Fare calculator">
+        <p class="card-eyebrow">Check Your Route</p>
 
-      <label for="destination">Destination</label>
-      <div class="autocomplete-wrapper">
-        <input type="text" id="destination" name="destination" placeholder="e.g., Thrissur Railway Station" required />
-        <ul id="destination-list" class="suggestions"></ul>
-      </div>
+        <form id="fare-form" method="POST" autocomplete="off">
+          <div class="route-box">
+            <div class="route-rail" aria-hidden="true">
+              <span class="rail-dot start"></span>
+              <span class="rail-line"></span>
+              <span class="rail-dot end"></span>
+            </div>
 
-      <label for="driver_quote">Driver Quote in ₹ (Optional)</label>
-      <input type="number" id="driver_quote" name="driver_quote" placeholder="e.g., 100" />
+            <div class="route-field">
+              <label for="origin">Starting Point</label>
+              <div class="autocomplete-wrapper">
+                <input
+                  type="text"
+                  id="origin"
+                  name="origin"
+                  value="{{ request.form.get('origin', '') }}"
+                  placeholder="e.g., Swaraj Round, Thrissur"
+                  required
+                />
+                <ul id="origin-list" class="suggestions" role="listbox"></ul>
+              </div>
+              <div class="route-divider"></div>
+            </div>
 
-      <div class="checkbox-row">
-        <input type="checkbox" id="is_night" name="is_night" />
-        <label for="is_night" style="margin:0;">Night Ride (10:00 PM – 5:00 AM, +50%)</label>
-      </div>
+            <div class="route-field">
+              <label for="destination">Destination</label>
+              <div class="autocomplete-wrapper">
+                <input
+                  type="text"
+                  id="destination"
+                  name="destination"
+                  value="{{ request.form.get('destination', '') }}"
+                  placeholder="e.g., Thrissur Railway Station"
+                  required
+                />
+                <ul id="destination-list" class="suggestions" role="listbox"></ul>
+              </div>
+            </div>
 
-      <button type="submit">Compare Fares</button>
-    </form>
+            <button
+              type="button"
+              id="swap-btn"
+              class="swap-btn"
+              title="Swap starting point and destination"
+              aria-label="Swap starting point and destination"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/>
+              </svg>
+            </button>
+          </div>
 
-    {% if error %}
-      <div class="error">{{ error }}</div>
-    {% endif %}
+          <div class="field-group">
+            <label class="field-label" for="driver_quote">
+              Driver Quote
+              <span class="opt">Optional — check if overpriced</span>
+            </label>
+            <div class="currency-input">
+              <span class="currency-prefix">₹</span>
+              <input
+                type="number"
+                id="driver_quote"
+                name="driver_quote"
+                min="0"
+                step="1"
+                value="{{ request.form.get('driver_quote', '') }}"
+                placeholder="e.g., 100"
+              />
+            </div>
+          </div>
 
-    {% if result %}
-      <h3>{{ result.origin }} → {{ result.destination }}</h3>
-      <p><strong>Distance:</strong> {{ result.distance_km }} km &nbsp;|&nbsp; <strong>Est. Time:</strong> {{ result.duration_min }} min</p>
+          <label class="toggle-row" for="is_night">
+            <div class="toggle-info">
+              <span class="toggle-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </span>
+              <div>
+                <div class="toggle-title">Night Ride (+50%)</div>
+                <div class="toggle-sub">10:00 PM – 5:00 AM MVD surcharge</div>
+              </div>
+            </div>
+            <span class="switch">
+              <input
+                type="checkbox"
+                id="is_night"
+                name="is_night"
+                {% if request.form.get('is_night') == 'on' %}checked{% endif %}
+              />
+              <span class="slider"></span>
+            </span>
+          </label>
 
-      <table>
-        <thead>
-          <tr><th>Option</th><th>Fare (₹)</th><th>Type</th></tr>
-        </thead>
-        <tbody>
-          {% for item in result.comparisons %}
-            <tr>
-              <td>{{ item.provider }}</td>
-              <td>
-                {% if item.min_fare == item.max_fare %}
-                  ₹{{ item.min_fare }}
+          <button type="submit" id="submit-btn" class="submit-btn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submit-label">Compare Fares</span>
+            <svg id="submit-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="quick-routes">
+          <div class="quick-label">Try a quick route</div>
+          <div class="chip-row">
+            <button type="button" class="route-chip" data-from="Swaraj Round, Thrissur" data-to="Thrissur Railway Station">
+              Swaraj Round → Thrissur Rly
+            </button>
+            <button type="button" class="route-chip" data-from="Edappally, Kochi" data-to="Infopark, Kochi">
+              Edappally → Infopark
+            </button>
+            <button type="button" class="route-chip" data-from="Kozhikode Beach" data-to="Kozhikode Railway Station">
+              Kozhikode Beach → Station
+            </button>
+          </div>
+        </div>
+
+        {% if error %}
+          <div class="error-banner" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>{{ error }}</span>
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- Results Column -->
+      {% if result %}
+        <div class="results-stack">
+          <section class="card result-card" aria-label="Fare comparison results">
+            <div class="route-header">
+              <h2 class="route-title">
+                {{ result.origin }}
+                <span class="route-arrow">→</span>
+                {{ result.destination }}
+              </h2>
+            </div>
+
+            {% set ns = namespace(max_fare=0, official_fare=none) %}
+            {% for item in result.comparisons %}
+              {% if item.max_fare > ns.max_fare %}
+                {% set ns.max_fare = item.max_fare %}
+              {% endif %}
+              {% if (item.tag | lower) == 'official' and ns.official_fare is none %}
+                {% set ns.official_fare = item.min_fare %}
+              {% endif %}
+            {% endfor %}
+            {% if ns.official_fare is none and result.comparisons %}
+              {% set ns.official_fare = result.comparisons[0].min_fare %}
+            {% endif %}
+
+            <!-- Key Route Stats -->
+            <div class="stats-grid">
+              <div class="stat-tile hero">
+                <div class="stat-label">Official MVD Fare</div>
+                <div class="stat-value">₹{{ ns.official_fare if ns.official_fare is not none else '—' }}</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Distance</div>
+                <div class="stat-value">{{ result.distance_km }}<span class="stat-unit">km</span></div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Est. Time</div>
+                <div class="stat-value">{{ result.duration_min }}<span class="stat-unit">min</span></div>
+              </div>
+            </div>
+
+            <!-- Color-Coded Driver Quote Verdict -->
+            {% if result.verdict %}
+              {% set v_low = result.verdict | lower %}
+              {% if 'not overpriced' in v_low or 'fair' in v_low or 'reasonable' in v_low or 'good' in v_low or 'under' in v_low or 'below' in v_low or 'less' in v_low %}
+                {% set v_cls = 'verdict-good' %}
+              {% elif 'overpriced' in v_low or 'higher' in v_low or 'above' in v_low or 'expensive' in v_low %}
+                {% set v_cls = 'verdict-danger' %}
+              {% else %}
+                {% set v_cls = 'verdict-neutral' %}
+              {% endif %}
+
+              <div class="verdict-banner {{ v_cls }}" role="status">
+                <span class="verdict-icon" aria-hidden="true">
+                  {% if v_cls == 'verdict-danger' %}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                      <line x1="12" y1="9" x2="12" y2="13"/>
+                      <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                  {% else %}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  {% endif %}
+                </span>
+                <span>{{ result.verdict }}</span>
+              </div>
+            {% endif %}
+
+            <!-- Fare Comparison Cards -->
+            <div class="compare-list">
+              {% for item in result.comparisons %}
+                {% set p_low = item.provider | lower %}
+                {% set is_official = (item.tag | lower) == 'official' %}
+                {% if is_official %}
+                  {% set brand_cls = 'mvd' %}
+                  {% set brand_txt = 'M' %}
+                {% elif 'uber' in p_low %}
+                  {% set brand_cls = 'uber' %}
+                  {% set brand_txt = 'U' %}
+                {% elif 'rapido' in p_low %}
+                  {% set brand_cls = 'rapido' %}
+                  {% set brand_txt = 'R' %}
                 {% else %}
-                  ₹{{ item.min_fare }} – ₹{{ item.max_fare }}
+                  {% set brand_cls = 'other' %}
+                  {% set brand_txt = item.provider[:1] | upper %}
                 {% endif %}
-              </td>
-              <td>{{ item.tag }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+                {% set bar_pct = ((item.max_fare / ns.max_fare) * 100) | round(1) if ns.max_fare > 0 else 0 %}
 
-      {% if result.verdict %}
-        <div class="verdict">{{ result.verdict }}</div>
-      {% endif %}
+                <div class="compare-item {% if is_official %}official{% endif %}">
+                  <div class="compare-top">
+                    <div class="provider-info">
+                      <div class="provider-badge-icon {{ brand_cls }}" aria-hidden="true">{{ brand_txt }}</div>
+                      <div>
+                        <div class="provider-name">{{ item.provider }}</div>
+                        <span class="tag-pill {% if is_official %}official{% else %}estimated{% endif %}">
+                          {{ item.tag }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="fare-amount">
+                      {% if item.min_fare == item.max_fare %}
+                        ₹{{ item.min_fare }}
+                      {% else %}
+                        ₹{{ item.min_fare }} – ₹{{ item.max_fare }}
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="bar-track" aria-hidden="true">
+                    <div class="bar-fill {{ brand_cls }}" data-width="{{ bar_pct }}"></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </section>
 
-      {% if result.route_coords %}
-        <div id="map"></div>
+          {% if result.route_coords %}
+            <section class="card map-card" aria-label="Interactive route map">
+              <div class="map-wrap">
+                <span class="map-pill">{{ result.distance_km }} km • {{ result.duration_min }} min</span>
+                <div
+                  id="map"
+                  data-origin="{{ result.origin_coords | tojson | forceescape }}"
+                  data-dest="{{ result.dest_coords | tojson | forceescape }}"
+                  data-route="{{ result.route_coords | tojson | forceescape }}"
+                  data-origin-label="{{ result.origin }}"
+                  data-dest-label="{{ result.destination }}"
+                ></div>
+              </div>
+            </section>
+          {% endif %}
+        </div>
       {% endif %}
-    {% endif %}
-  </div>
+    </div>
+
+    <footer class="footer-note">
+      Built for Kerala commuters with <strong>OpenStreetMap</strong>, <strong>OSRM</strong> &amp; <strong>Photon</strong>.
+      Uber &amp; Rapido ranges are estimates based on distance; actual fares may vary with traffic, surge, and waiting time.
+    </footer>
+  </main>
+
+  <script>
+    // 1. Fill comparison bars smoothly
+    setTimeout(() => {
+      document.querySelectorAll(".bar-fill[data-width]").forEach((bar) => {
+        const pct = bar.getAttribute("data-width") || "0";
+        bar.style.width = pct + "%";
+      });
+    }, 40);
+
+    // 2. Autocomplete with live status and keyboard navigation
+    function setupAutocomplete(inputId, listId) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      if (!input || !list) return;
+
+      let debounceTimer = null;
+      let activeIndex = -1;
+      let currentRequest = 0;
+
+      function closeList() {
+        list.style.display = "none";
+        activeIndex = -1;
+      }
+
+      function showMessage(text) {
+        list.innerHTML = "";
+        const li = document.createElement("li");
+        li.style.color = "#52675d";
+        li.style.cursor = "default";
+        li.textContent = text;
+        list.appendChild(li);
+        list.style.display = "block";
+      }
+
+      function updateActive(items) {
+        items.forEach((item, idx) => {
+          item.classList.toggle("active", idx === activeIndex);
+        });
+        if (activeIndex >= 0 && items[activeIndex]) {
+          items[activeIndex].scrollIntoView({ block: "nearest" });
+        }
+      }
+
+      function fetchSuggestions(query) {
+        const reqId = ++currentRequest;
+        showMessage("Searching Kerala places...");
+
+        fetch("/api/suggest?q=" + encodeURIComponent(query))
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then((places) => {
+            if (reqId !== currentRequest) return;
+            list.innerHTML = "";
+            activeIndex = -1;
+
+            if (!Array.isArray(places) || places.length === 0) {
+              showMessage("No matching places found in Kerala");
+              return;
+            }
+
+            places.forEach((place) => {
+              const li = document.createElement("li");
+              li.setAttribute("role", "option");
+
+              const icon = document.createElement("span");
+              icon.className = "suggestion-pin";
+              icon.innerHTML =
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+              const text = document.createElement("span");
+              text.textContent = place;
+
+              li.appendChild(icon);
+              li.appendChild(text);
+              li.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                input.value = place;
+                closeList();
+              });
+              list.appendChild(li);
+            });
+            list.style.display = "block";
+          })
+          .catch(() => {
+            if (reqId !== currentRequest) return;
+            showMessage("Could not load suggestions. Try again.");
+          });
+      }
+
+      input.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        const query = input.value.trim();
+
+        if (query.length < 2) {
+          currentRequest++;
+          closeList();
+          return;
+        }
+
+        debounceTimer = setTimeout(() => fetchSuggestions(query), 280);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        const items = list.querySelectorAll('li[role="option"]');
+        if (list.style.display !== "block" || items.length === 0) return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % items.length;
+          updateActive(items);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeIndex = (activeIndex - 1 + items.length) % items.length;
+          updateActive(items);
+        } else if (e.key === "Enter" && activeIndex >= 0) {
+          e.preventDefault();
+          const chosen = items[activeIndex].querySelector("span:last-child");
+          if (chosen) input.value = chosen.textContent;
+          closeList();
+        } else if (e.key === "Escape") {
+          closeList();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!list.contains(e.target) && e.target !== input) closeList();
+      });
+    }
+
+    setupAutocomplete("origin", "origin-list");
+    setupAutocomplete("destination", "destination-list");
+
+    // 3. Swap origin and destination
+    const swapBtn = document.getElementById("swap-btn");
+    const originInput = document.getElementById("origin");
+    const destInput = document.getElementById("destination");
+
+    if (swapBtn && originInput && destInput) {
+      swapBtn.addEventListener("click", () => {
+        const temp = originInput.value;
+        originInput.value = destInput.value;
+        destInput.value = temp;
+        const oList = document.getElementById("origin-list");
+        const dList = document.getElementById("destination-list");
+        if (oList) oList.style.display = "none";
+        if (dList) dList.style.display = "none";
+      });
+    }
+
+    // 4. Quick sample route chips
+    document.querySelectorAll(".route-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (originInput && destInput) {
+          originInput.value = chip.dataset.from || "";
+          destInput.value = chip.dataset.to || "";
+          originInput.focus();
+        }
+      });
+    });
+
+    // 5. Loading state on form submit
+    const form = document.getElementById("fare-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const submitLabel = document.getElementById("submit-label");
+    const submitArrow = document.getElementById("submit-arrow");
+
+    if (form && submitBtn) {
+      form.addEventListener("submit", () => {
+        submitBtn.classList.add("loading");
+        submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = "Calculating route…";
+        if (submitArrow) submitArrow.style.display = "none";
+      });
+    }
+  </script>
 
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -104,91 +1517,99 @@
     crossorigin=""
   ></script>
   <script>
-    function setupAutocomplete(inputId, listId) {
-      const input = document.getElementById(inputId);
-      const list = document.getElementById(listId);
-      let debounceTimer;
+    // 6. Initialize Leaflet map in an isolated block
+    (function initMap() {
+      const mapEl = document.getElementById("map");
+      if (!mapEl) return;
 
-      input.addEventListener("input", () => {
-        clearTimeout(debounceTimer);
-        const query = input.value.trim();
+      function showMapError(msg) {
+        mapEl.style.display = "grid";
+        mapEl.style.placeItems = "center";
+        mapEl.style.padding = "20px";
+        mapEl.style.textAlign = "center";
+        mapEl.style.color = "#52675d";
+        mapEl.style.fontSize = "0.9rem";
+        mapEl.textContent = msg;
+      }
 
-        if (query.length < 2) {
-          list.style.display = "none";
+      if (typeof L === "undefined") {
+        showMapError("Map library could not load. Please refresh or check your connection.");
+        return;
+      }
+
+      try {
+        const originCoords = JSON.parse(mapEl.dataset.origin || "null");
+        const destCoords = JSON.parse(mapEl.dataset.dest || "null");
+        const routeCoords = JSON.parse(mapEl.dataset.route || "[]");
+        const originLabel = mapEl.dataset.originLabel || "Start";
+        const destLabel = mapEl.dataset.destLabel || "Destination";
+
+        if (!originCoords || !destCoords || !routeCoords.length) {
+          showMapError("Route coordinates were missing for this search.");
           return;
         }
 
-        debounceTimer = setTimeout(async () => {
-          try {
-            const res = await fetch(`/api/suggest?q=${encodeURIComponent(query)}`);
-            const places = await res.json();
-            list.innerHTML = "";
+        const map = L.map("map", { scrollWheelZoom: false }).setView(originCoords, 13);
 
-            if (places.length === 0) {
-              list.style.display = "none";
-              return;
-            }
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
 
-            places.forEach((place) => {
-              const li = document.createElement("li");
-              li.textContent = place;
-              li.addEventListener("click", () => {
-                input.value = place;
-                list.style.display = "none";
-              });
-              list.appendChild(li);
-            });
-            list.style.display = "block";
-          } catch (err) {
-            list.style.display = "none";
-          }
-        }, 300);
-      });
+        L.polyline(routeCoords, {
+          color: "#ffffff",
+          weight: 9,
+          opacity: 0.9,
+          lineJoin: "round",
+          lineCap: "round"
+        }).addTo(map);
 
-      document.addEventListener("click", (e) => {
-        if (e.target !== input) list.style.display = "none";
-      });
-    }
+        const routeLine = L.polyline(routeCoords, {
+          color: "#0f4c35",
+          weight: 5,
+          opacity: 0.95,
+          lineJoin: "round",
+          lineCap: "round"
+        }).addTo(map);
 
-    setupAutocomplete("origin", "origin-list");
-    setupAutocomplete("destination", "destination-list");
+        const startIcon = L.divIcon({
+          className: "custom-marker",
+          html: '<div class="marker-start-dot"></div>',
+          iconSize: [20, 20],
+          iconAnchor: [10, 10]
+        });
+
+        const endIcon = L.divIcon({
+          className: "custom-marker",
+          html: '<div class="marker-end-dot"></div>',
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+
+        function createPopupText(prefix, label) {
+          const el = document.createElement("span");
+          const strong = document.createElement("strong");
+          strong.textContent = prefix;
+          el.appendChild(strong);
+          el.appendChild(document.createTextNode(" " + label));
+          return el;
+        }
+
+        L.marker(originCoords, { icon: startIcon })
+          .addTo(map)
+          .bindPopup(createPopupText("Pickup:", originLabel));
+
+        L.marker(destCoords, { icon: endIcon })
+          .addTo(map)
+          .bindPopup(createPopupText("Drop:", destLabel));
+
+        map.fitBounds(routeLine.getBounds(), { padding: [42, 42] });
+        setTimeout(() => map.invalidateSize(), 150);
+      } catch (err) {
+        console.error("Map error:", err);
+        showMapError("Could not draw route map: " + err.message);
+      }
+    })();
   </script>
-
-  {% if result and result.route_coords %}
-  <script>
-    const originCoords = {{ result.origin_coords | tojson }};
-    const destCoords = {{ result.dest_coords | tojson }};
-    const routeCoords = {{ result.route_coords | tojson }};
-    const originLabel = {{ result.origin | tojson }};
-    const destLabel = {{ result.destination | tojson }};
-
-    const map = L.map("map").setView(originCoords, 13);
-
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-
-    const routeLine = L.polyline(routeCoords, {
-      color: "#2d6a4f",
-      weight: 5,
-      opacity: 0.85
-    }).addTo(map);
-
-    function createPopupText(prefix, label) {
-      const el = document.createElement("span");
-      const strong = document.createElement("strong");
-      strong.textContent = prefix;
-      el.appendChild(strong);
-      el.appendChild(document.createTextNode(" " + label));
-      return el;
-    }
-
-    L.marker(originCoords).addTo(map).bindPopup(createPopupText("Start:", originLabel));
-    L.marker(destCoords).addTo(map).bindPopup(createPopupText("End:", destLabel));
-
-    map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
-  </script>
-  {% endif %}
 </body>
 </html>
