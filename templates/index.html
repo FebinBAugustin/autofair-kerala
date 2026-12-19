@@ -194,7 +194,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 48px 14px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .route-rail {
@@ -202,7 +202,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 22px 0 20px;
+      padding: 24px 0 20px;
     }
 
     .rail-dot {
@@ -240,6 +240,14 @@
       z-index: 20;
     }
 
+    .route-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .route-field label {
       display: block;
       font-size: 0.72rem;
@@ -247,7 +255,85 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin: 0;
+    }
+
+    /* GPS Current Location Button */
+    .gps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .gps-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .gps-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .gps-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .gps-spinner {
+      width: 10px;
+      height: 10px;
+      border: 2px solid rgba(15, 76, 53, 0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .gps-btn.loading .gps-spinner {
+      display: inline-block;
+    }
+
+    .gps-btn.loading .gps-icon {
+      display: none;
+    }
+
+    .gps-status {
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0 2px 12px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .gps-status.show {
+      display: block;
+    }
+
+    .gps-status.info {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #b7dec9;
+    }
+
+    .gps-status.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
     }
 
     .route-divider {
@@ -657,6 +743,20 @@
       padding: 0 4px;
     }
 
+    .gps-result-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid #b7dec9;
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
     /* Stat Strip */
     .stats-grid {
       display: grid;
@@ -917,7 +1017,7 @@
     }
 
     #map {
-      height: 320px;
+      height: 360px;
       width: 100%;
       z-index: 1;
     }
@@ -926,21 +1026,124 @@
       filter: saturate(0.82) contrast(1.03) brightness(1.01);
     }
 
-    .map-pill {
+    /* Uber-style Floating ETA & Trip Preview Card */
+    .eta-card {
       position: absolute;
-      top: 12px;
+      left: 12px;
       right: 12px;
+      bottom: 12px;
       z-index: 500;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(16, 36, 27, 0.1);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      border-radius: 14px;
+      padding: 11px 14px 10px;
+      box-shadow: 0 8px 24px rgba(16, 36, 27, 0.16);
+      overflow: hidden;
+    }
+
+    .eta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .eta-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .eta-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(15, 76, 53, 0.45);
+      animation: etaPulse 1.6s infinite;
+    }
+
+    .eta-dot.arrived {
+      background: #16a34a;
+      animation: none;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+    }
+
+    @keyframes etaPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(15, 76, 53, 0.45); }
+      70%  { box-shadow: 0 0 0 7px rgba(15, 76, 53, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(15, 76, 53, 0); }
+    }
+
+    .eta-main {
+      font-size: 0.92rem;
+      font-weight: 800;
       color: var(--text);
-      box-shadow: 0 4px 12px rgba(16, 36, 27, 0.12);
-      pointer-events: none;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eta-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eta-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .eta-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .eta-progress-track {
+      height: 4px;
+      margin-top: 9px;
+      background: #e5ebe7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .eta-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0f4c35, #f5b700);
+      border-radius: 999px;
+    }
+
+    /* Rotating Kerala Auto Marker */
+    .vehicle-marker {
+      background: transparent;
+      border: none;
+    }
+
+    .vehicle-rotator {
+      width: 28px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      transform-origin: center center;
+      filter: drop-shadow(0 4px 6px rgba(16, 36, 27, 0.35));
+      will-change: transform;
     }
 
     /* Custom Leaflet Markers */
@@ -1021,6 +1224,10 @@
         right: -34px;
       }
 
+      #map {
+        height: 330px;
+      }
+
       input[type="text"],
       input[type="number"],
       .route-field input[type="text"] {
@@ -1030,6 +1237,7 @@
   </style>
 </head>
 <body>
+  {% set has_gps = request.form.get('origin_lat') and request.form.get('origin_lon') %}
   <main class="page-shell {% if result %}has-result{% endif %}">
     <!-- Top Brand Bar -->
     <header class="brand-bar">
@@ -1062,6 +1270,19 @@
         <p class="card-eyebrow">Check Your Route</p>
 
         <form id="fare-form" method="POST" autocomplete="off">
+          <input
+            type="hidden"
+            id="origin_lat"
+            name="origin_lat"
+            value="{{ request.form.get('origin_lat', '') }}"
+          />
+          <input
+            type="hidden"
+            id="origin_lon"
+            name="origin_lon"
+            value="{{ request.form.get('origin_lon', '') }}"
+          />
+
           <div class="route-box">
             <div class="route-rail" aria-hidden="true">
               <span class="rail-dot start"></span>
@@ -1070,7 +1291,26 @@
             </div>
 
             <div class="route-field">
-              <label for="origin">Starting Point</label>
+              <div class="route-label-row">
+                <label for="origin">Starting Point</label>
+                <button
+                  type="button"
+                  id="gps-btn"
+                  class="gps-btn {% if has_gps %}active{% endif %}"
+                  title="Use your current GPS location as starting point"
+                >
+                  <span class="gps-spinner" aria-hidden="true"></span>
+                  <svg class="gps-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/>
+                    <circle cx="12" cy="12" r="8"/>
+                    <line x1="12" y1="2" x2="12" y2="4"/>
+                    <line x1="12" y1="20" x2="12" y2="22"/>
+                    <line x1="2" y1="12" x2="4" y2="12"/>
+                    <line x1="20" y1="12" x2="22" y2="12"/>
+                  </svg>
+                  <span id="gps-btn-label">{% if has_gps %}GPS active{% else %}Use GPS{% endif %}</span>
+                </button>
+              </div>
               <div class="autocomplete-wrapper">
                 <input
                   type="text"
@@ -1086,7 +1326,9 @@
             </div>
 
             <div class="route-field">
-              <label for="destination">Destination</label>
+              <div class="route-label-row">
+                <label for="destination">Destination</label>
+              </div>
               <div class="autocomplete-wrapper">
                 <input
                   type="text"
@@ -1112,6 +1354,13 @@
               </svg>
             </button>
           </div>
+
+          <div
+            id="gps-status"
+            class="gps-status {% if has_gps %}show info{% endif %}"
+            role="status"
+            aria-live="polite"
+          >{% if has_gps %}Using exact GPS pickup coordinates.{% endif %}</div>
 
           <div class="field-group">
             <label class="field-label" for="driver_quote">
@@ -1201,6 +1450,15 @@
                 <span class="route-arrow">→</span>
                 {{ result.destination }}
               </h2>
+              {% if result.used_gps %}
+                <span class="gps-result-pill">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/>
+                    <circle cx="12" cy="12" r="8"/>
+                  </svg>
+                  GPS Pickup
+                </span>
+              {% endif %}
             </div>
 
             {% set ns = namespace(max_fare=0, official_fare=none) %}
@@ -1311,7 +1569,6 @@
           {% if result.route_coords %}
             <section class="card map-card" aria-label="Interactive route map">
               <div class="map-wrap">
-                <span class="map-pill">{{ result.distance_km }} km • {{ result.duration_min }} min</span>
                 <div
                   id="map"
                   data-origin="{{ result.origin_coords | tojson | forceescape }}"
@@ -1319,7 +1576,25 @@
                   data-route="{{ result.route_coords | tojson | forceescape }}"
                   data-origin-label="{{ result.origin }}"
                   data-dest-label="{{ result.destination }}"
+                  data-duration="{{ result.duration_min }}"
+                  data-distance="{{ result.distance_km }}"
                 ></div>
+
+                <div class="eta-card" id="eta-card" aria-live="polite">
+                  <div class="eta-top">
+                    <div class="eta-status">
+                      <span class="eta-dot" id="eta-dot"></span>
+                      <div style="min-width:0;">
+                        <div class="eta-main" id="eta-main">Reaching in {{ result.duration_min }} min</div>
+                        <div class="eta-sub" id="eta-sub">{{ result.distance_km }} km • Route preview</div>
+                      </div>
+                    </div>
+                    <button type="button" class="eta-btn" id="eta-action-btn">Pause</button>
+                  </div>
+                  <div class="eta-progress-track">
+                    <div class="eta-progress-fill" id="eta-bar"></div>
+                  </div>
+                </div>
               </div>
             </section>
           {% endif %}
@@ -1329,7 +1604,7 @@
 
     <footer class="footer-note">
       Built for Kerala commuters with <strong>OpenStreetMap</strong>, <strong>OSRM</strong> &amp; <strong>Photon</strong>.
-      Uber &amp; Rapido ranges are estimates based on distance; actual fares may vary with traffic, surge, and waiting time.
+      Uber &amp; Rapido ranges are estimates based on distance; route animation is a simulated preview using OSRM travel time.
     </footer>
   </main>
 
@@ -1342,7 +1617,113 @@
       });
     }, 40);
 
-    // 2. Autocomplete with live status and keyboard navigation
+    // 2. GPS Current Location state helpers
+    const originInput = document.getElementById("origin");
+    const destInput = document.getElementById("destination");
+    const originLatInput = document.getElementById("origin_lat");
+    const originLonInput = document.getElementById("origin_lon");
+    const gpsBtn = document.getElementById("gps-btn");
+    const gpsBtnLabel = document.getElementById("gps-btn-label");
+    const gpsStatus = document.getElementById("gps-status");
+    let gpsReqId = 0;
+
+    function setGpsStatus(msg, kind) {
+      if (!gpsStatus) return;
+      if (!msg) {
+        gpsStatus.textContent = "";
+        gpsStatus.className = "gps-status";
+        return;
+      }
+      gpsStatus.textContent = msg;
+      gpsStatus.className = "gps-status show " + (kind || "info");
+    }
+
+    function clearGps(hideStatus = true) {
+      gpsReqId++;
+      if (originLatInput) originLatInput.value = "";
+      if (originLonInput) originLonInput.value = "";
+      if (gpsBtn) {
+        gpsBtn.classList.remove("active", "loading");
+        gpsBtn.disabled = false;
+      }
+      if (gpsBtnLabel) gpsBtnLabel.textContent = "Use GPS";
+      if (hideStatus) setGpsStatus("", "");
+    }
+
+    if (gpsBtn && originInput) {
+      gpsBtn.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          setGpsStatus(
+            "Location access is not available in this browser. Type your starting point instead.",
+            "error"
+          );
+          return;
+        }
+
+        const reqId = ++gpsReqId;
+        gpsBtn.classList.add("loading");
+        gpsBtn.disabled = true;
+        if (gpsBtnLabel) gpsBtnLabel.textContent = "Locating…";
+        setGpsStatus("Finding your current GPS location…", "info");
+
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            if (reqId !== gpsReqId) return;
+
+            const lat = Number(pos.coords.latitude.toFixed(6));
+            const lon = Number(pos.coords.longitude.toFixed(6));
+
+            if (originLatInput) originLatInput.value = String(lat);
+            if (originLonInput) originLonInput.value = String(lon);
+            originInput.value = "Finding street address…";
+            const oList = document.getElementById("origin-list");
+            if (oList) oList.style.display = "none";
+
+            let label = `Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+            try {
+              const res = await fetch(
+                `/api/reverse-geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
+              );
+              if (res.ok) {
+                const data = await res.json();
+                if (data && data.label) label = data.label;
+              }
+            } catch (err) {
+              // Keep coordinate fallback label so routing still works
+            }
+
+            if (reqId !== gpsReqId) return;
+
+            originInput.value = label;
+            gpsBtn.classList.remove("loading");
+            gpsBtn.classList.add("active");
+            gpsBtn.disabled = false;
+            if (gpsBtnLabel) gpsBtnLabel.textContent = "GPS active";
+            setGpsStatus("Using exact GPS pickup coordinates.", "info");
+
+            if (destInput && !destInput.value.trim()) {
+              destInput.focus();
+            }
+          },
+          (err) => {
+            if (reqId !== gpsReqId) return;
+            clearGps(false);
+            let msg = "Could not get your location. Please type your starting point.";
+            if (err.code === 1) {
+              msg = "Location permission denied. Enable location in browser settings or type your pickup point.";
+            } else if (err.code === 2) {
+              msg = "Location unavailable right now. Check GPS/Wi-Fi and try again.";
+            } else if (err.code === 3) {
+              msg = "Location request timed out. Try again or type your pickup point.";
+            }
+            setGpsStatus(msg, "error");
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+        );
+      });
+    }
+
+    // 3. Autocomplete with live status and keyboard navigation
     function setupAutocomplete(inputId, listId) {
       const input = document.getElementById(inputId);
       const list = document.getElementById(listId);
@@ -1411,6 +1792,7 @@
               li.appendChild(text);
               li.addEventListener("mousedown", (e) => {
                 e.preventDefault();
+                if (inputId === "origin") clearGps();
                 input.value = place;
                 closeList();
               });
@@ -1425,6 +1807,7 @@
       }
 
       input.addEventListener("input", () => {
+        if (inputId === "origin") clearGps();
         clearTimeout(debounceTimer);
         const query = input.value.trim();
 
@@ -1452,7 +1835,10 @@
         } else if (e.key === "Enter" && activeIndex >= 0) {
           e.preventDefault();
           const chosen = items[activeIndex].querySelector("span:last-child");
-          if (chosen) input.value = chosen.textContent;
+          if (chosen) {
+            if (inputId === "origin") clearGps();
+            input.value = chosen.textContent;
+          }
           closeList();
         } else if (e.key === "Escape") {
           closeList();
@@ -1467,13 +1853,11 @@
     setupAutocomplete("origin", "origin-list");
     setupAutocomplete("destination", "destination-list");
 
-    // 3. Swap origin and destination
+    // 4. Swap origin and destination (clears pinned GPS coords so endpoints stay accurate)
     const swapBtn = document.getElementById("swap-btn");
-    const originInput = document.getElementById("origin");
-    const destInput = document.getElementById("destination");
-
     if (swapBtn && originInput && destInput) {
       swapBtn.addEventListener("click", () => {
+        clearGps();
         const temp = originInput.value;
         originInput.value = destInput.value;
         destInput.value = temp;
@@ -1484,9 +1868,10 @@
       });
     }
 
-    // 4. Quick sample route chips
+    // 5. Quick sample route chips
     document.querySelectorAll(".route-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
+        clearGps();
         if (originInput && destInput) {
           originInput.value = chip.dataset.from || "";
           destInput.value = chip.dataset.to || "";
@@ -1495,7 +1880,7 @@
       });
     });
 
-    // 5. Loading state on form submit
+    // 6. Loading state on form submit
     const form = document.getElementById("fare-form");
     const submitBtn = document.getElementById("submit-btn");
     const submitLabel = document.getElementById("submit-label");
@@ -1517,7 +1902,7 @@
     crossorigin=""
   ></script>
   <script>
-    // 6. Initialize Leaflet map in an isolated block
+    // 7. Initialize Leaflet map with Uber-style moving Kerala auto preview
     (function initMap() {
       const mapEl = document.getElementById("map");
       if (!mapEl) return;
@@ -1543,8 +1928,10 @@
         const routeCoords = JSON.parse(mapEl.dataset.route || "[]");
         const originLabel = mapEl.dataset.originLabel || "Start";
         const destLabel = mapEl.dataset.destLabel || "Destination";
+        const totalDurationMin = Math.max(0, parseFloat(mapEl.dataset.duration || "0") || 0);
+        const totalDistKm = Math.max(0, parseFloat(mapEl.dataset.distance || "0") || 0);
 
-        if (!originCoords || !destCoords || !routeCoords.length) {
+        if (!originCoords || !destCoords || routeCoords.length < 1) {
           showMapError("Route coordinates were missing for this search.");
           return;
         }
@@ -1556,6 +1943,7 @@
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
 
+        // White casing underneath route for clean contrast
         L.polyline(routeCoords, {
           color: "#ffffff",
           weight: 9,
@@ -1564,7 +1952,15 @@
           lineCap: "round"
         }).addTo(map);
 
-        const routeLine = L.polyline(routeCoords, {
+        const traveledLine = L.polyline([routeCoords[0]], {
+          color: "#94a3b8",
+          weight: 5,
+          opacity: 0.85,
+          lineJoin: "round",
+          lineCap: "round"
+        }).addTo(map);
+
+        const remainingLine = L.polyline(routeCoords, {
           color: "#0f4c35",
           weight: 5,
           opacity: 0.95,
@@ -1586,6 +1982,25 @@
           iconAnchor: [11, 11]
         });
 
+        const autoIcon = L.divIcon({
+          className: "vehicle-marker",
+          html:
+            '<div class="vehicle-rotator">' +
+              '<svg width="24" height="32" viewBox="0 0 24 32" fill="none">' +
+                '<rect x="10" y="1.5" width="4" height="5" rx="1.5" fill="#1f2937"/>' +
+                '<rect x="1" y="21" width="3.5" height="7" rx="1.5" fill="#1f2937"/>' +
+                '<rect x="19.5" y="21" width="3.5" height="7" rx="1.5" fill="#1f2937"/>' +
+                '<path d="M5 12C5 6.5 8 4 12 4C16 4 19 6.5 19 12V27C19 28.6 17.7 29.5 16 29.5H8C6.3 29.5 5 28.6 5 27V12Z" fill="#0f4c35" stroke="#10241b" stroke-width="1"/>' +
+                '<rect x="6.5" y="12" width="11" height="14.5" rx="3" fill="#f5b700"/>' +
+                '<path d="M7.5 11.5C7.5 9.2 9.5 7.5 12 7.5C14.5 7.5 16.5 9.2 16.5 11.5V12.5H7.5V11.5Z" fill="#1e293b"/>' +
+                '<circle cx="8" cy="5.8" r="1.2" fill="#fef08a"/>' +
+                '<circle cx="16" cy="5.8" r="1.2" fill="#fef08a"/>' +
+              '</svg>' +
+            '</div>',
+          iconSize: [28, 36],
+          iconAnchor: [14, 18]
+        });
+
         function createPopupText(prefix, label) {
           const el = document.createElement("span");
           const strong = document.createElement("strong");
@@ -1603,8 +2018,202 @@
           .addTo(map)
           .bindPopup(createPopupText("Drop:", destLabel));
 
-        map.fitBounds(routeLine.getBounds(), { padding: [42, 42] });
+        const vehicleMarker = L.marker(routeCoords[0], {
+          icon: autoIcon,
+          zIndexOffset: 1000
+        }).addTo(map);
+
+        const fullBounds = L.latLngBounds(routeCoords);
+        map.fitBounds(fullBounds, {
+          paddingTopLeft: [36, 36],
+          paddingBottomRight: [36, 108]
+        });
         setTimeout(() => map.invalidateSize(), 150);
+
+        const etaDot = document.getElementById("eta-dot");
+        const etaMain = document.getElementById("eta-main");
+        const etaSub = document.getElementById("eta-sub");
+        const etaBar = document.getElementById("eta-bar");
+        const actionBtn = document.getElementById("eta-action-btn");
+
+        // Precompute cumulative road distances (meters) for steady speed
+        const cumDist = [0];
+        for (let i = 1; i < routeCoords.length; i++) {
+          const step = L.latLng(routeCoords[i - 1]).distanceTo(routeCoords[i]);
+          cumDist.push(cumDist[i - 1] + step);
+        }
+        const totalDist = cumDist[cumDist.length - 1];
+
+        if (routeCoords.length < 2 || totalDist <= 0) {
+          if (etaDot) etaDot.classList.add("arrived");
+          if (etaMain) etaMain.textContent = "Already at destination";
+          if (etaSub) etaSub.textContent = totalDistKm.toFixed(2) + " km • Route preview";
+          if (etaBar) etaBar.style.width = "100%";
+          if (actionBtn) actionBtn.style.display = "none";
+          return;
+        }
+
+        function toRad(deg) { return (deg * Math.PI) / 180; }
+        function toDeg(rad) { return (rad * 180) / Math.PI; }
+
+        function getBearing(lat1, lon1, lat2, lon2) {
+          const p1 = toRad(lat1);
+          const p2 = toRad(lat2);
+          const dLon = toRad(lon2 - lon1);
+          const y = Math.sin(dLon) * Math.cos(p2);
+          const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dLon);
+          return (toDeg(Math.atan2(y, x)) + 360) % 360;
+        }
+
+        const animDurationMs = 10000;
+        let currentBearing = null;
+        let startTime = null;
+        let elapsedBeforePause = 0;
+        let lastProgress = 0;
+        let isPaused = false;
+        let isFinished = false;
+        let rafId = null;
+        let bootTimer = null;
+        let etaClock = "";
+
+        function computeArrivalClock() {
+          if (totalDurationMin <= 0) return "";
+          const arrival = new Date(Date.now() + totalDurationMin * 60000);
+          return arrival.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+        }
+
+        function renderFrame(progress) {
+          const targetDist = progress * totalDist;
+          let segIdx = 0;
+          while (segIdx < cumDist.length - 2 && cumDist[segIdx + 1] < targetDist) {
+            segIdx++;
+          }
+
+          const segStart = cumDist[segIdx];
+          const segLen = cumDist[segIdx + 1] - segStart;
+          const localT = segLen > 0 ? (targetDist - segStart) / segLen : 0;
+
+          const p1 = routeCoords[segIdx];
+          const p2 = routeCoords[segIdx + 1];
+          const curPos = [
+            p1[0] + (p2[0] - p1[0]) * localT,
+            p1[1] + (p2[1] - p1[1]) * localT
+          ];
+
+          vehicleMarker.setLatLng(curPos);
+
+          if (segLen > 1) {
+            const targetBearing = getBearing(p1[0], p1[1], p2[0], p2[1]);
+            if (currentBearing === null) {
+              currentBearing = targetBearing;
+            } else {
+              const delta = ((targetBearing - currentBearing + 540) % 360) - 180;
+              currentBearing += delta * 0.25;
+            }
+            const rotator = vehicleMarker.getElement()?.querySelector(".vehicle-rotator");
+            if (rotator) {
+              rotator.style.transform = `rotate(${currentBearing}deg)`;
+            }
+          }
+
+          const traveled = routeCoords.slice(0, segIdx + 1);
+          traveled.push(curPos);
+          traveledLine.setLatLngs(traveled);
+          remainingLine.setLatLngs([curPos, ...routeCoords.slice(segIdx + 1)]);
+
+          if (etaBar) etaBar.style.width = `${(progress * 100).toFixed(1)}%`;
+
+          if (progress >= 1) {
+            if (etaDot) etaDot.classList.add("arrived");
+            if (etaMain) etaMain.textContent = "Reached destination";
+            if (etaSub) {
+              etaSub.textContent =
+                totalDistKm.toFixed(2) + " km • Est. trip ~" + Math.round(totalDurationMin) + " min (preview)";
+            }
+          } else {
+            if (etaDot) etaDot.classList.remove("arrived");
+            const remMin = totalDurationMin * (1 - progress);
+            const remKm = totalDistKm * (1 - progress);
+            if (etaMain) {
+              etaMain.textContent =
+                totalDurationMin <= 0
+                  ? "On the way"
+                  : remMin < 1
+                  ? "Arriving in under 1 min"
+                  : "Reaching in " + Math.ceil(remMin) + " min";
+            }
+            if (etaSub) {
+              etaSub.textContent =
+                remKm.toFixed(1) + " km left" + (etaClock ? " • ETA " + etaClock : "") + " (preview)";
+            }
+          }
+        }
+
+        function step(timestamp) {
+          if (startTime === null) startTime = timestamp;
+          const elapsed = elapsedBeforePause + (timestamp - startTime);
+          lastProgress = Math.min(1, elapsed / animDurationMs);
+          renderFrame(lastProgress);
+
+          if (lastProgress < 1 && !isPaused) {
+            rafId = requestAnimationFrame(step);
+          } else if (lastProgress >= 1) {
+            isFinished = true;
+            if (actionBtn) actionBtn.textContent = "Replay";
+          }
+        }
+
+        function startAnimation() {
+          if (bootTimer) {
+            clearTimeout(bootTimer);
+            bootTimer = null;
+          }
+          if (rafId) cancelAnimationFrame(rafId);
+          etaClock = computeArrivalClock();
+          currentBearing = null;
+          startTime = null;
+          elapsedBeforePause = 0;
+          lastProgress = 0;
+          isPaused = false;
+          isFinished = false;
+          if (actionBtn) actionBtn.textContent = "Pause";
+          renderFrame(0);
+          rafId = requestAnimationFrame(step);
+        }
+
+        if (actionBtn) {
+          actionBtn.addEventListener("click", () => {
+            if (bootTimer) {
+              clearTimeout(bootTimer);
+              bootTimer = null;
+            }
+            if (isFinished) {
+              startAnimation();
+            } else if (isPaused) {
+              isPaused = false;
+              elapsedBeforePause = lastProgress * animDurationMs;
+              startTime = null;
+              actionBtn.textContent = "Pause";
+              rafId = requestAnimationFrame(step);
+            } else {
+              isPaused = true;
+              if (rafId) cancelAnimationFrame(rafId);
+              actionBtn.textContent = "Resume";
+            }
+          });
+        }
+
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          etaClock = computeArrivalClock();
+          lastProgress = 1;
+          isFinished = true;
+          renderFrame(1);
+          if (actionBtn) actionBtn.textContent = "Replay";
+        } else {
+          etaClock = computeArrivalClock();
+          renderFrame(0);
+          bootTimer = setTimeout(startAnimation, 350);
+        }
       } catch (err) {
         console.error("Map error:", err);
         showMapError("Could not draw route map: " + err.message);

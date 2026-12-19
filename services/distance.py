@@ -66,9 +66,85 @@ def geocode_kerala(place_name: str) -> tuple[float, float]:
     raise ValueError(str(last_error) or f"Could not find location: '{place_name}' in Kerala.")
 
 
-def get_driving_distance_km(origin: str, destination: str) -> dict:
+def reverse_geocode_kerala(lat: float, lon: float) -> str:
+    """Convert (lat, lon) coordinates into a readable place name with fallback."""
+    # 1. Try Photon reverse geocoding first
+    try:
+        data = _fetch_json(
+            "https://photon.komoot.io/reverse",
+            params={"lat": lat, "lon": lon, "lang": "en"},
+            timeout=8,
+            service="Photon Reverse",
+        )
+        features = data.get("features", [])
+        if features:
+            props = features[0].get("properties", {})
+            parts = [
+                props.get("name") or props.get("street"),
+                props.get("city")
+                or props.get("town")
+                or props.get("village")
+                or props.get("county")
+                or props.get("district"),
+                props.get("state"),
+            ]
+            label = ", ".join(dict.fromkeys(p for p in parts if p))
+            if label:
+                return label
+    except Exception as exc:
+        print(f"[reverse] Photon failed for ({lat}, {lon}): {exc}", flush=True)
+
+    # 2. Fallback to Nominatim reverse geocoding
+    try:
+        data = _fetch_json(
+            "https://nominatim.openstreetmap.org/reverse",
+            params={
+                "lat": lat,
+                "lon": lon,
+                "format": "json",
+                "addressdetails": 1,
+            },
+            timeout=8,
+            service="Nominatim Reverse",
+        )
+        addr = data.get("address", {})
+        name = (
+            data.get("name")
+            or addr.get("road")
+            or addr.get("neighbourhood")
+            or addr.get("suburb")
+            or addr.get("hamlet")
+            or addr.get("village")
+            or addr.get("town")
+            or addr.get("city")
+        )
+        area = (
+            addr.get("city")
+            or addr.get("town")
+            or addr.get("county")
+            or addr.get("state_district")
+        )
+        parts = [name, area, addr.get("state")]
+        label = ", ".join(dict.fromkeys(p for p in parts if p))
+        if label:
+            return label
+    except Exception as exc:
+        print(f"[reverse] Nominatim failed for ({lat}, {lon}): {exc}", flush=True)
+
+    # 3. Safe coordinate fallback so routing still works
+    return f"Current Location ({lat:.4f}, {lon:.4f})"
+
+
+def get_driving_distance_km(
+    origin: str,
+    destination: str,
+    origin_coords: tuple[float, float] | None = None,
+) -> dict:
     """Return driving distance (km), duration (min), and route coordinates."""
-    lat1, lon1 = geocode_kerala(origin)
+    if origin_coords is not None:
+        lat1, lon1 = float(origin_coords[0]), float(origin_coords[1])
+    else:
+        lat1, lon1 = geocode_kerala(origin)
     lat2, lon2 = geocode_kerala(destination)
 
     # OSRM requires longitude,latitude order
