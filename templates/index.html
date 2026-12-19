@@ -63,6 +63,10 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    body.modal-open {
+      overflow: hidden;
+    }
+
     .page-shell {
       width: 100%;
       max-width: 600px;
@@ -244,8 +248,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 4px;
+    }
+
+    .route-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .route-field label {
@@ -258,7 +270,7 @@
       margin: 0;
     }
 
-    /* GPS Current Location Button */
+    /* GPS & Pin Buttons */
     .gps-btn {
       display: inline-flex;
       align-items: center;
@@ -313,15 +325,18 @@
     .gps-status {
       font-size: 0.76rem;
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.4;
       margin: 0 2px 12px;
-      padding: 7px 11px;
+      padding: 8px 11px;
       border-radius: 10px;
       display: none;
     }
 
     .gps-status.show {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
     }
 
     .gps-status.info {
@@ -334,6 +349,27 @@
       background: var(--danger-bg);
       color: var(--danger);
       border: 1px solid var(--danger-border);
+    }
+
+    .gps-inline-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+      background: var(--surface);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .gps-inline-pin:hover {
+      background: var(--primary);
+      color: #fff;
     }
 
     .route-divider {
@@ -1170,6 +1206,12 @@
       box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.22), 0 3px 8px rgba(0, 0, 0, 0.28);
     }
 
+    .picker-pin-icon {
+      background: transparent;
+      border: none;
+      filter: drop-shadow(0 5px 8px rgba(16, 36, 27, 0.35));
+    }
+
     .leaflet-popup-content-wrapper {
       border-radius: 10px;
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -1179,6 +1221,192 @@
     .leaflet-control-zoom a {
       color: var(--text) !important;
       font-weight: 700;
+    }
+
+    /* Pin-on-Map Modal Picker */
+    .picker-modal[hidden] {
+      display: none !important;
+    }
+
+    .picker-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .picker-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 36, 27, 0.56);
+      backdrop-filter: blur(4px);
+    }
+
+    .picker-sheet {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(16, 36, 27, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+
+    .picker-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px 10px;
+    }
+
+    .picker-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .picker-header p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .picker-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .picker-close:hover {
+      background: var(--border);
+    }
+
+    .picker-search-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 18px 12px;
+    }
+
+    .picker-search-row input {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .picker-search-btn {
+      padding: 0 16px;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .picker-search-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .picker-map {
+      height: 340px;
+      width: 100%;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: #e9efeb;
+      cursor: crosshair;
+    }
+
+    .picker-footer {
+      padding: 13px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background: var(--surface);
+    }
+
+    .picker-address-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .picker-address {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .picker-coords {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .picker-footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .picker-cancel-btn {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .picker-confirm-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #0f4c35 0%, #17694b 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 14px -4px rgba(15, 76, 53, 0.45);
+    }
+
+    .picker-confirm-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* Footer */
@@ -1226,6 +1454,28 @@
 
       #map {
         height: 330px;
+      }
+
+      .picker-modal {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .picker-sheet {
+        border-radius: 20px 20px 0 0;
+        max-height: 92vh;
+      }
+
+      .picker-map {
+        height: 300px;
+      }
+
+      .picker-footer-actions {
+        width: 100%;
+      }
+
+      .picker-confirm-btn {
+        flex: 1;
       }
 
       input[type="text"],
@@ -1293,23 +1543,37 @@
             <div class="route-field">
               <div class="route-label-row">
                 <label for="origin">Starting Point</label>
-                <button
-                  type="button"
-                  id="gps-btn"
-                  class="gps-btn {% if has_gps %}active{% endif %}"
-                  title="Use your current GPS location as starting point"
-                >
-                  <span class="gps-spinner" aria-hidden="true"></span>
-                  <svg class="gps-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"/>
-                    <circle cx="12" cy="12" r="8"/>
-                    <line x1="12" y1="2" x2="12" y2="4"/>
-                    <line x1="12" y1="20" x2="12" y2="22"/>
-                    <line x1="2" y1="12" x2="4" y2="12"/>
-                    <line x1="20" y1="12" x2="22" y2="12"/>
-                  </svg>
-                  <span id="gps-btn-label">{% if has_gps %}GPS active{% else %}Use GPS{% endif %}</span>
-                </button>
+                <div class="route-actions">
+                  <button
+                    type="button"
+                    id="pin-btn"
+                    class="gps-btn {% if has_gps %}active{% endif %}"
+                    title="Drop or drag a pickup pin directly on the map"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                      <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <span id="pin-btn-label">{% if has_gps %}Pinned{% else %}Pin map{% endif %}</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="gps-btn"
+                    class="gps-btn"
+                    title="Use your current GPS location as starting point"
+                  >
+                    <span class="gps-spinner" aria-hidden="true"></span>
+                    <svg class="gps-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3"/>
+                      <circle cx="12" cy="12" r="8"/>
+                      <line x1="12" y1="2" x2="12" y2="4"/>
+                      <line x1="12" y1="20" x2="12" y2="22"/>
+                      <line x1="2" y1="12" x2="4" y2="12"/>
+                      <line x1="20" y1="12" x2="22" y2="12"/>
+                    </svg>
+                    <span id="gps-btn-label">Use GPS</span>
+                  </button>
+                </div>
               </div>
               <div class="autocomplete-wrapper">
                 <input
@@ -1317,7 +1581,7 @@
                   id="origin"
                   name="origin"
                   value="{{ request.form.get('origin', '') }}"
-                  placeholder="e.g., Swaraj Round, Thrissur"
+                  placeholder="e.g., Swaraj Round"
                   required
                 />
                 <ul id="origin-list" class="suggestions" role="listbox"></ul>
@@ -1335,7 +1599,7 @@
                   id="destination"
                   name="destination"
                   value="{{ request.form.get('destination', '') }}"
-                  placeholder="e.g., Thrissur Railway Station"
+                  placeholder="e.g., Thrissur Station"
                   required
                 />
                 <ul id="destination-list" class="suggestions" role="listbox"></ul>
@@ -1360,7 +1624,7 @@
             class="gps-status {% if has_gps %}show info{% endif %}"
             role="status"
             aria-live="polite"
-          >{% if has_gps %}Using exact GPS pickup coordinates.{% endif %}</div>
+          >{% if has_gps %}<span>Using exact pickup coordinates.</span>{% endif %}</div>
 
           <div class="field-group">
             <label class="field-label" for="driver_quote">
@@ -1453,10 +1717,10 @@
               {% if result.used_gps %}
                 <span class="gps-result-pill">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"/>
-                    <circle cx="12" cy="12" r="8"/>
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
                   </svg>
-                  GPS Pickup
+                  Exact Pickup
                 </span>
               {% endif %}
             </div>
@@ -1608,6 +1872,48 @@
     </footer>
   </main>
 
+  <!-- Pin-on-Map Pickup Picker Modal -->
+  <div
+    id="picker-modal"
+    class="picker-modal"
+    hidden
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="picker-title"
+  >
+    <div class="picker-backdrop" data-close-picker></div>
+    <div class="picker-sheet">
+      <div class="picker-header">
+        <div>
+          <h3 id="picker-title">Pin exact pickup</h3>
+          <p>Tap on your road or drag the green pin to your pickup spot</p>
+        </div>
+        <button type="button" class="picker-close" data-close-picker aria-label="Close map picker">&times;</button>
+      </div>
+      <div class="picker-search-row">
+        <input
+          type="text"
+          id="picker-search-input"
+          placeholder="Jump to area (e.g., Puthur, Malappuram)"
+        />
+        <button type="button" id="picker-search-btn" class="picker-search-btn">Go</button>
+      </div>
+      <div id="picker-map" class="picker-map"></div>
+      <div class="picker-footer">
+        <div class="picker-address-wrap">
+          <div class="picker-address-label">Selected pickup</div>
+          <div id="picker-address" class="picker-address">Move the pin to pick your spot…</div>
+          <div id="picker-coords" class="picker-coords"></div>
+        </div>
+        <div class="picker-footer-actions">
+          <button type="button" class="picker-cancel-btn" data-close-picker>Cancel</button>
+          <button type="button" id="picker-confirm-btn" class="picker-confirm-btn">Set pickup here</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // 1. Fill comparison bars smoothly
     setTimeout(() => {
@@ -1617,29 +1923,76 @@
       });
     }, 40);
 
-    // 2. GPS Current Location state helpers
+    // 2. GPS Current Location + Pin-on-Map helpers
     const originInput = document.getElementById("origin");
     const destInput = document.getElementById("destination");
     const originLatInput = document.getElementById("origin_lat");
     const originLonInput = document.getElementById("origin_lon");
     const gpsBtn = document.getElementById("gps-btn");
     const gpsBtnLabel = document.getElementById("gps-btn-label");
+    const pinBtn = document.getElementById("pin-btn");
+    const pinBtnLabel = document.getElementById("pin-btn-label");
     const gpsStatus = document.getElementById("gps-status");
-    let gpsReqId = 0;
 
-    function setGpsStatus(msg, kind) {
+    const TARGET_ACCURACY_M = 50;  // Locks immediately once GPS reaches ≤50 m
+    const MAX_FALLBACK_M = 1500;   // Accepts indoor/Wi-Fi fixes (like ±500 m) with a pin nudge, still blocks ±50 km IP jumps
+    const MAX_WAIT_MS = 20000;     // Gives cold phone GPS a little more time to settle
+    let gpsReqId = 0;
+    let gpsWatchId = null;
+    let gpsWatchTimer = null;
+    let lastGpsHint = null; // Stores latest rough GPS reading so "Pin map" opens nearby
+
+    function formatAccuracy(meters) {
+      if (meters >= 1000) {
+        return `±${(meters / 1000).toFixed(meters >= 10000 ? 0 : 1)} km`;
+      }
+      return `±${Math.round(meters)} m`;
+    }
+
+    function stopGpsWatch() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      if (gpsWatchTimer !== null) {
+        clearTimeout(gpsWatchTimer);
+        gpsWatchTimer = null;
+      }
+    }
+
+    function setGpsStatus(msg, kind, pinHint = null) {
       if (!gpsStatus) return;
+      gpsStatus.innerHTML = "";
       if (!msg) {
-        gpsStatus.textContent = "";
         gpsStatus.className = "gps-status";
         return;
       }
-      gpsStatus.textContent = msg;
+
+      const textSpan = document.createElement("span");
+      textSpan.textContent = msg;
+      gpsStatus.appendChild(textSpan);
+
+      if (pinHint) {
+        const inlineBtn = document.createElement("button");
+        inlineBtn.type = "button";
+        inlineBtn.className = "gps-inline-pin";
+        inlineBtn.textContent = "Pin exact spot on map →";
+        inlineBtn.addEventListener("click", () => {
+          if (typeof window.openPickupPicker === "function") {
+            window.openPickupPicker(pinHint);
+          } else {
+            setGpsStatus("Map library is still loading. Please try again in a moment.", "error");
+          }
+        });
+        gpsStatus.appendChild(inlineBtn);
+      }
+
       gpsStatus.className = "gps-status show " + (kind || "info");
     }
 
     function clearGps(hideStatus = true) {
       gpsReqId++;
+      stopGpsWatch();
       if (originLatInput) originLatInput.value = "";
       if (originLonInput) originLonInput.value = "";
       if (gpsBtn) {
@@ -1647,81 +2000,233 @@
         gpsBtn.disabled = false;
       }
       if (gpsBtnLabel) gpsBtnLabel.textContent = "Use GPS";
+      if (pinBtn) pinBtn.classList.remove("active");
+      if (pinBtnLabel) pinBtnLabel.textContent = "Pin map";
       if (hideStatus) setGpsStatus("", "");
     }
 
-    if (gpsBtn && originInput) {
-      gpsBtn.addEventListener("click", () => {
-        if (!navigator.geolocation) {
-          setGpsStatus(
-            "Location access is not available in this browser. Type your starting point instead.",
-            "error"
-          );
-          return;
+    window.setPickedPickup = function (lat, lon, label) {
+      stopGpsWatch();
+      gpsReqId++;
+      const fixedLat = Number(lat).toFixed(6);
+      const fixedLon = Number(lon).toFixed(6);
+      if (originLatInput) originLatInput.value = fixedLat;
+      if (originLonInput) originLonInput.value = fixedLon;
+      if (originInput) {
+        originInput.value =
+          label || `Pinned Location (${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)})`;
+      }
+      const oList = document.getElementById("origin-list");
+      if (oList) oList.style.display = "none";
+      if (gpsBtn) {
+        gpsBtn.classList.remove("active", "loading");
+        gpsBtn.disabled = false;
+      }
+      if (gpsBtnLabel) gpsBtnLabel.textContent = "Use GPS";
+      if (pinBtn) pinBtn.classList.add("active");
+      if (pinBtnLabel) pinBtnLabel.textContent = "Pinned";
+      lastGpsHint = { lat: Number(fixedLat), lon: Number(fixedLon), accuracy: null };
+      setGpsStatus("Using exact pinned pickup location.", "info");
+      if (destInput && !destInput.value.trim()) {
+        destInput.focus();
+      }
+    };
+
+    if (pinBtn) {
+      pinBtn.addEventListener("click", () => {
+        let hint = null;
+        const existingLat = originLatInput ? parseFloat(originLatInput.value) : NaN;
+        const existingLon = originLonInput ? parseFloat(originLonInput.value) : NaN;
+        if (Number.isFinite(existingLat) && Number.isFinite(existingLon)) {
+          hint = { lat: existingLat, lon: existingLon, accuracy: null };
+        } else if (lastGpsHint) {
+          hint = lastGpsHint;
         }
 
-        const reqId = ++gpsReqId;
-        gpsBtn.classList.add("loading");
-        gpsBtn.disabled = true;
-        if (gpsBtnLabel) gpsBtnLabel.textContent = "Locating…";
-        setGpsStatus("Finding your current GPS location…", "info");
-
-        navigator.geolocation.getCurrentPosition(
-          async (pos) => {
-            if (reqId !== gpsReqId) return;
-
-            const lat = Number(pos.coords.latitude.toFixed(6));
-            const lon = Number(pos.coords.longitude.toFixed(6));
-
-            if (originLatInput) originLatInput.value = String(lat);
-            if (originLonInput) originLonInput.value = String(lon);
-            originInput.value = "Finding street address…";
-            const oList = document.getElementById("origin-list");
-            if (oList) oList.style.display = "none";
-
-            let label = `Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
-            try {
-              const res = await fetch(
-                `/api/reverse-geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
-              );
-              if (res.ok) {
-                const data = await res.json();
-                if (data && data.label) label = data.label;
-              }
-            } catch (err) {
-              // Keep coordinate fallback label so routing still works
-            }
-
-            if (reqId !== gpsReqId) return;
-
-            originInput.value = label;
-            gpsBtn.classList.remove("loading");
-            gpsBtn.classList.add("active");
-            gpsBtn.disabled = false;
-            if (gpsBtnLabel) gpsBtnLabel.textContent = "GPS active";
-            setGpsStatus("Using exact GPS pickup coordinates.", "info");
-
-            if (destInput && !destInput.value.trim()) {
-              destInput.focus();
-            }
-          },
-          (err) => {
-            if (reqId !== gpsReqId) return;
-            clearGps(false);
-            let msg = "Could not get your location. Please type your starting point.";
-            if (err.code === 1) {
-              msg = "Location permission denied. Enable location in browser settings or type your pickup point.";
-            } else if (err.code === 2) {
-              msg = "Location unavailable right now. Check GPS/Wi-Fi and try again.";
-            } else if (err.code === 3) {
-              msg = "Location request timed out. Try again or type your pickup point.";
-            }
-            setGpsStatus(msg, "error");
-          },
-          { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
-        );
+        if (typeof window.openPickupPicker === "function") {
+          window.openPickupPicker(hint);
+        } else {
+          setGpsStatus("Map library is still loading. Please try again in a moment.", "error");
+        }
       });
     }
+
+    if (gpsBtn && originInput) {
+   async function applyPosition(pos, reqId, allowCoarse = false) {
+     if (reqId !== gpsReqId) return;
+
+     const lat = Number(pos.coords.latitude.toFixed(6));
+     const lon = Number(pos.coords.longitude.toFixed(6));
+     const accuracy =
+       Number.isFinite(pos.coords.accuracy) && pos.coords.accuracy > 0
+         ? pos.coords.accuracy
+         : null;
+     const limit = allowCoarse ? MAX_FALLBACK_M : TARGET_ACCURACY_M;
+
+     if (accuracy === null || accuracy > limit) {
+       const hint = { lat, lon, accuracy };
+       lastGpsHint = hint;
+       clearGps(false);
+       const gotText = accuracy !== null ? formatAccuracy(accuracy) : "unknown accuracy";
+       setGpsStatus(
+         `Only an approximate network location (${gotText}) was available. Pin your exact spot on the map:`,
+         "error",
+         hint
+       );
+       return;
+     }
+
+     const isCoarse = accuracy > TARGET_ACCURACY_M;
+     const hint = { lat, lon, accuracy };
+     lastGpsHint = hint;
+     if (originLatInput) originLatInput.value = String(lat);
+     if (originLonInput) originLonInput.value = String(lon);
+     if (pinBtn) pinBtn.classList.remove("active");
+     if (pinBtnLabel) pinBtnLabel.textContent = "Pin map";
+     originInput.value = "Finding street address…";
+     const oList = document.getElementById("origin-list");
+     if (oList) oList.style.display = "none";
+
+     let label = `Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+     try {
+       const res = await fetch(
+         `/api/reverse-geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
+       );
+       if (res.ok) {
+         const data = await res.json();
+         if (data && data.label) label = data.label;
+       }
+     } catch (err) {
+       // Keep coordinate fallback label so routing still works
+     }
+
+     if (reqId !== gpsReqId) return;
+
+     originInput.value = label;
+     gpsBtn.classList.remove("loading");
+     gpsBtn.classList.add("active");
+     gpsBtn.disabled = false;
+     if (gpsBtnLabel) gpsBtnLabel.textContent = isCoarse ? "Approx GPS" : "GPS active";
+
+     if (isCoarse) {
+       setGpsStatus(
+         `Approximate pickup (${formatAccuracy(accuracy)}). Adjust on the map if the road is off:`,
+         "error",
+         hint
+       );
+     } else {
+       setGpsStatus(`Locked onto GPS pickup (${formatAccuracy(accuracy)}).`, "info");
+     }
+
+     if (destInput && !destInput.value.trim()) {
+       destInput.focus();
+     }
+   }
+
+   function handleGeoError(err, reqId) {
+     if (reqId !== gpsReqId) return;
+     clearGps(false);
+     let msg = "Could not get your location. Pin your exact spot on the map instead:";
+     if (err.code === 1) {
+       msg = "Location permission denied. Enable Precise Location or pin your pickup on the map:";
+     } else if (err.code === 2) {
+       msg = "GPS unavailable right now. Pin your exact pickup on the map instead:";
+     } else if (err.code === 3) {
+       msg = "Could not get a usable GPS fix in time. Pin your exact spot on the map:";
+     }
+     setGpsStatus(msg, "error", lastGpsHint || {});
+   }
+
+   gpsBtn.addEventListener("click", () => {
+     if (!navigator.geolocation) {
+       setGpsStatus(
+         "Location access is not available in this browser. Pin your exact spot on the map:",
+         "error",
+         {}
+       );
+       return;
+     }
+
+     stopGpsWatch();
+     const reqId = ++gpsReqId;
+     let bestPos = null;
+     let bestAcc = Infinity;
+
+     gpsBtn.classList.add("loading");
+     gpsBtn.disabled = true;
+     if (gpsBtnLabel) gpsBtnLabel.textContent = "Locking…";
+     setGpsStatus(`Locking onto GPS (target ≤${TARGET_ACCURACY_M} m)…`, "info");
+
+     gpsWatchTimer = setTimeout(() => {
+       if (reqId !== gpsReqId) return;
+       stopGpsWatch();
+       if (bestPos && bestAcc <= MAX_FALLBACK_M) {
+         applyPosition(bestPos, reqId, true);
+       } else {
+         const hint = bestPos
+           ? {
+               lat: Number(bestPos.coords.latitude.toFixed(6)),
+               lon: Number(bestPos.coords.longitude.toFixed(6)),
+               accuracy: bestAcc < Infinity ? bestAcc : null,
+             }
+           : null;
+         if (hint) lastGpsHint = hint;
+         clearGps(false);
+         const gotText = bestAcc < Infinity ? formatAccuracy(bestAcc) : "no usable reading";
+         setGpsStatus(
+           `Best accuracy reached was ${gotText}. Move outdoors or drop a pin right on your road:`,
+           "error",
+           hint || {}
+         );
+       }
+     }, MAX_WAIT_MS);
+
+     gpsWatchId = navigator.geolocation.watchPosition(
+       (pos) => {
+         if (reqId !== gpsReqId) return;
+         const acc =
+           Number.isFinite(pos.coords.accuracy) && pos.coords.accuracy > 0
+             ? pos.coords.accuracy
+             : Infinity;
+
+         if (acc < bestAcc) {
+           bestAcc = acc;
+           bestPos = pos;
+           lastGpsHint = {
+             lat: Number(pos.coords.latitude.toFixed(6)),
+             lon: Number(pos.coords.longitude.toFixed(6)),
+             accuracy: acc < Infinity ? acc : null,
+           };
+         }
+
+         if (acc <= TARGET_ACCURACY_M) {
+           stopGpsWatch();
+           applyPosition(pos, reqId, false);
+         } else {
+           const display = bestAcc < Infinity ? formatAccuracy(bestAcc) : "refining";
+           setGpsStatus(
+             `Refining GPS… best so far ${display} (target ≤${TARGET_ACCURACY_M} m).`,
+             "info"
+           );
+         }
+       },
+       (err) => {
+         if (reqId !== gpsReqId) return;
+         if (err.code === 1 || err.code === 2) {
+           handleGeoError(err, reqId);
+         } else if (err.code === 3) {
+           stopGpsWatch();
+           if (bestPos && bestAcc <= MAX_FALLBACK_M) {
+             applyPosition(bestPos, reqId, true);
+           } else {
+             handleGeoError(err, reqId);
+           }
+         }
+       },
+       { enableHighAccuracy: true, timeout: MAX_WAIT_MS, maximumAge: 0 }
+     );
+   });
+ }
 
     // 3. Autocomplete with live status and keyboard navigation
     function setupAutocomplete(inputId, listId) {
@@ -1853,7 +2358,7 @@
     setupAutocomplete("origin", "origin-list");
     setupAutocomplete("destination", "destination-list");
 
-    // 4. Swap origin and destination (clears pinned GPS coords so endpoints stay accurate)
+    // 4. Swap origin and destination (clears pinned/GPS coords so endpoints stay accurate)
     const swapBtn = document.getElementById("swap-btn");
     if (swapBtn && originInput && destInput) {
       swapBtn.addEventListener("click", () => {
@@ -1888,6 +2393,7 @@
 
     if (form && submitBtn) {
       form.addEventListener("submit", () => {
+        stopGpsWatch();
         submitBtn.classList.add("loading");
         submitBtn.disabled = true;
         if (submitLabel) submitLabel.textContent = "Calculating route…";
@@ -1901,8 +2407,232 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
+
   <script>
-    // 7. Initialize Leaflet map with Uber-style moving Kerala auto preview
+    // 7. Interactive draggable "Pin on map" pickup picker (isolated block)
+    (function initPicker() {
+      const modal = document.getElementById("picker-modal");
+      const mapEl = document.getElementById("picker-map");
+      const addressEl = document.getElementById("picker-address");
+      const coordsEl = document.getElementById("picker-coords");
+      const confirmBtn = document.getElementById("picker-confirm-btn");
+      const searchInput = document.getElementById("picker-search-input");
+      const searchBtn = document.getElementById("picker-search-btn");
+      if (!modal || !mapEl) return;
+
+      const DEFAULT_CENTER = [11.051, 76.0711]; // Malappuram, Kerala
+      let pickerMap = null;
+      let pickerMarker = null;
+      let accCircle = null;
+      let selectedLat = DEFAULT_CENTER[0];
+      let selectedLon = DEFAULT_CENTER[1];
+      let selectedLabel = "";
+      let revReqId = 0;
+
+      function createPinIcon() {
+        return L.divIcon({
+          className: "picker-pin-icon",
+          html:
+            '<svg width="36" height="42" viewBox="0 0 36 42" fill="none">' +
+              '<path d="M18 2C9.7 2 3 8.7 3 17C3 28.2 18 40 18 40C18 40 33 28.2 33 17C33 8.7 26.3 2 18 2Z" fill="#0f4c35" stroke="#ffffff" stroke-width="3"/>' +
+              '<circle cx="18" cy="17" r="6" fill="#f5b700"/>' +
+            '</svg>',
+          iconSize: [36, 42],
+          iconAnchor: [18, 40],
+        });
+      }
+
+      async function lookupAddress(lat, lon) {
+        const reqId = ++revReqId;
+        selectedLabel = "";
+        if (addressEl) addressEl.textContent = "Looking up road/area…";
+        if (coordsEl) coordsEl.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+
+        try {
+          const res = await fetch(
+            `/api/reverse-geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (reqId !== revReqId) return;
+            if (data && data.label) {
+              selectedLabel = data.label;
+              if (addressEl) addressEl.textContent = data.label;
+              return;
+            }
+          }
+        } catch (err) {
+          // Fall back to coordinates below
+        }
+
+        if (reqId !== revReqId) return;
+        selectedLabel = `Pinned Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+        if (addressEl) addressEl.textContent = selectedLabel;
+      }
+
+      function movePin(lat, lon, panToPoint) {
+        selectedLat = lat;
+        selectedLon = lon;
+        if (pickerMarker) pickerMarker.setLatLng([lat, lon]);
+        if (pickerMap && panToPoint) pickerMap.panTo([lat, lon]);
+        lookupAddress(lat, lon);
+      }
+
+      function ensureMap() {
+        if (typeof L === "undefined") {
+          if (addressEl) addressEl.textContent = "Map library could not load. Please refresh.";
+          if (confirmBtn) confirmBtn.disabled = true;
+          return false;
+        }
+        if (confirmBtn) confirmBtn.disabled = false;
+        if (pickerMap) return true;
+
+        pickerMap = L.map(mapEl, { zoomControl: true }).setView(DEFAULT_CENTER, 12);
+
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(pickerMap);
+
+        pickerMarker = L.marker(DEFAULT_CENTER, {
+          draggable: true,
+          icon: createPinIcon(),
+        }).addTo(pickerMap);
+
+        pickerMarker.on("dragend", () => {
+          const p = pickerMarker.getLatLng();
+          movePin(p.lat, p.lng, false);
+        });
+
+        pickerMap.on("click", (e) => {
+          movePin(e.latlng.lat, e.latlng.lng, true);
+        });
+
+        return true;
+      }
+
+      function closePicker() {
+        modal.hidden = true;
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+      }
+
+      window.openPickupPicker = function (hint) {
+        modal.hidden = false;
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+
+        if (!ensureMap()) return;
+
+        if (accCircle) {
+          pickerMap.removeLayer(accCircle);
+          accCircle = null;
+        }
+
+        const hasCoords =
+          hint &&
+          Number.isFinite(hint.lat) &&
+          Number.isFinite(hint.lon);
+        const startLat = hasCoords ? hint.lat : DEFAULT_CENTER[0];
+        const startLon = hasCoords ? hint.lon : DEFAULT_CENTER[1];
+        const acc = hasCoords && Number.isFinite(hint.accuracy) ? hint.accuracy : null;
+
+        setTimeout(() => {
+          pickerMap.invalidateSize();
+          if (hasCoords && acc !== null && acc > 30 && acc <= 3000) {
+            accCircle = L.circle([startLat, startLon], {
+              radius: acc,
+              color: "#0f4c35",
+              fillColor: "#0f4c35",
+              fillOpacity: 0.08,
+              weight: 1.5,
+              dashArray: "5 5",
+            }).addTo(pickerMap);
+            pickerMap.fitBounds(accCircle.getBounds(), { padding: [30, 30], maxZoom: 17 });
+          } else if (hasCoords && (acc === null || acc <= 30)) {
+            pickerMap.setView([startLat, startLon], 17);
+          } else {
+            pickerMap.setView([startLat, startLon], 12);
+          }
+          movePin(startLat, startLon, false);
+        }, 120);
+      };
+
+      async function jumpToArea() {
+        if (!searchInput || !pickerMap) return;
+        const raw = searchInput.value.trim();
+        if (raw.length < 2) return;
+
+        const query = raw.toLowerCase().includes("kerala") ? raw : `${raw}, Kerala`;
+        if (searchBtn) {
+          searchBtn.disabled = true;
+          searchBtn.textContent = "…";
+        }
+        try {
+          const params = new URLSearchParams({
+            q: query,
+            bbox: "74.85,8.18,77.42,12.80",
+            limit: "1",
+            lang: "en",
+          });
+          const res = await fetch(`https://photon.komoot.io/api/?${params.toString()}`);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const feat = data && data.features && data.features[0];
+          if (!feat) {
+            if (addressEl) addressEl.textContent = `Could not find "${raw}" — pan the map manually.`;
+            return;
+          }
+          const [lon, lat] = feat.geometry.coordinates;
+          if (accCircle) {
+            pickerMap.removeLayer(accCircle);
+            accCircle = null;
+          }
+          pickerMap.setView([lat, lon], 15);
+          movePin(lat, lon, false);
+        } catch (err) {
+          if (addressEl) addressEl.textContent = "Area search unavailable — pan the map manually.";
+        } finally {
+          if (searchBtn) {
+            searchBtn.disabled = false;
+            searchBtn.textContent = "Go";
+          }
+        }
+      }
+
+      if (searchBtn) searchBtn.addEventListener("click", jumpToArea);
+      if (searchInput) {
+        searchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            jumpToArea();
+          }
+        });
+      }
+
+      if (confirmBtn) {
+        confirmBtn.addEventListener("click", () => {
+          const finalLabel =
+            selectedLabel || `Pinned Location (${selectedLat.toFixed(4)}, ${selectedLon.toFixed(4)})`;
+          if (typeof window.setPickedPickup === "function") {
+            window.setPickedPickup(selectedLat, selectedLon, finalLabel);
+          }
+          closePicker();
+        });
+      }
+
+      modal.querySelectorAll("[data-close-picker]").forEach((el) => {
+        el.addEventListener("click", closePicker);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.hidden) closePicker();
+      });
+    })();
+  </script>
+
+  <script>
+    // 8. Initialize Leaflet route map with Uber-style moving Kerala auto preview
     (function initMap() {
       const mapEl = document.getElementById("map");
       if (!mapEl) return;
